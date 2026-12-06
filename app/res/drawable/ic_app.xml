@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icona di MG4 Vista sul modello di MG4 Energia: riquadro scuro arrotondato (pannello notte 15171B), simbolo bianco
+     grande (F2F3F5: un occhio, la "vista"), riga colorata sotto con il blu della palette MG4 (4FB3FF) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#FF15171B" android:pathData="M20,0h56a20,20 0,0 1,20 20v56a20,20 0,0 1,-20 20h-56a20,20 0,0 1,-20 -20v-56a20,20 0,0 1,20 -20z" />
+    <path android:fillColor="#FFF2F3F5" android:pathData="M10,44C22,23 74,23 86,44C74,65 22,65 10,44Z" />
+    <path android:fillColor="#FF15171B" android:pathData="M48,30a14,14 0,1 1,0 28a14,14 0,1 1,0 -28z" />
+    <path android:fillColor="#FFF2F3F5" android:pathData="M48,38a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
+    <path android:fillColor="#FF4FB3FF" android:pathData="M20,86h56v4h-56z" />
+</vector>

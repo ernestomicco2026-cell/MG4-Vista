@@ -1,0 +1,9 @@
+build/
+tools/
+keys/
+*.p12
+*.jks
+*.keystore
+log-token.txt
+log-relay.txt
+LogConfig.java

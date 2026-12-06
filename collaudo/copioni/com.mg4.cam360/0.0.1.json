@@ -1,0 +1,696 @@
+{
+ "formato": 1,
+ "app": "com.mg4.cam360",
+ "versione": "0.0.1",
+ "anche_versioni": [],
+ "modelli": [
+  "SWI68",
+  "SWI69",
+  "SWI132",
+  "SWI133"
+ ],
+ "titolo": {
+  "it": "MG4 Vista 0.0.1",
+  "en": "MG4 Vista 0.0.1",
+  "es": "MG4 Vista 0.0.1",
+  "de": "MG4 Vista 0.0.1",
+  "pt": "MG4 Vista 0.0.1",
+  "fr": "MG4 Vista 0.0.1",
+  "tr": "MG4 Vista 0.0.1",
+  "pl": "MG4 Vista 0.0.1"
+ },
+ "etichetta_log": "MG4Vista",
+ "durata_max_min": 30,
+ "prove": [
+  {
+   "id": "verifiche-avvio",
+   "titolo": {
+    "it": "Verifiche all'avvio: originale, ripiego, motore, viste",
+    "en": "Start-up checks: original, fallback, engine, views",
+    "es": "Comprobaciones al inicio: original, respaldo, motor, vistas",
+    "de": "Startprüfungen: Original, Rückfall, Motor, Ansichten",
+    "pt": "Verificações no arranque: original, recurso, motor, vistas",
+    "fr": "Contrôles au démarrage : originale, repli, moteur, vues",
+    "tr": "Başlangıç denetimleri: orijinal, yedek, motor, görünümler",
+    "pl": "Kontrole przy starcie: oryginał, awaryjne, silnik, widoki"
+   },
+   "passi": [
+    {
+     "apri": "com.mg4.cam360"
+    },
+    {
+     "attendi_fino": {
+      "log": "verifica.originale",
+      "contiene": "✓",
+      "anche_prima": true
+     },
+     "max_s": 30
+    },
+    {
+     "verifica": {
+      "log": "verifica.ripiego",
+      "contiene": "✓",
+      "anche_prima": true
+     }
+    },
+    {
+     "verifica": {
+      "log": "verifica.motore",
+      "contiene": "✓",
+      "anche_prima": true
+     }
+    },
+    {
+     "verifica": {
+      "log": "verifica.viste",
+      "contiene": "✓",
+      "anche_prima": true
+     }
+    },
+    {
+     "verifica": {
+      "log": "360.dotazione",
+      "non_contiene": "sconosciuta",
+      "anche_prima": true
+     }
+    },
+    {
+     "screenshot": "apertura"
+    },
+    {
+     "tocca": {
+      "punto": [
+       0.0375,
+       0.1
+      ]
+     }
+    },
+    {
+     "attendi_s": 2
+    },
+    {
+     "verifica": {
+      "log": "360.originale",
+      "non_contiene": "ERRORE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apertura-chiusura-360",
+   "modelli": [
+    "SWI68",
+    "SWI133"
+   ],
+   "titolo": {
+    "it": "Apertura a mano e chiusura (360°)",
+    "en": "Open by hand and close (360°)",
+    "es": "Abrir a mano y cerrar (360°)",
+    "de": "Von Hand öffnen und schließen (360°)",
+    "pt": "Abrir à mão e fechar (360°)",
+    "fr": "Ouvrir à la main et fermer (360°)",
+    "tr": "Elle aç ve kapat (360°)",
+    "pl": "Otwórz ręcznie i zamknij (360°)"
+   },
+   "passi": [
+    {
+     "apri": "com.mg4.cam360"
+    },
+    {
+     "attendi_fino": {
+      "log": "motore",
+      "contiene": "immagini ok"
+     },
+     "max_s": 12
+    },
+    {
+     "screenshot": "posteriore-360"
+    },
+    {
+     "tocca": {
+      "punto": [
+       0.0375,
+       0.1
+      ]
+     }
+    },
+    {
+     "attendi_s": 2
+    },
+    {
+     "verifica": {
+      "nessun_log": "360.ripiego"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apertura-solo-posteriore",
+   "modelli": [
+    "SWI69",
+    "SWI132"
+   ],
+   "titolo": {
+    "it": "Apertura a mano con la sola retrocamera",
+    "en": "Open by hand with the rear camera only",
+    "es": "Abrir a mano con solo cámara trasera",
+    "de": "Von Hand öffnen, nur Rückfahrkamera",
+    "pt": "Abrir à mão só com câmara traseira",
+    "fr": "Ouvrir à la main, caméra de recul seule",
+    "tr": "Yalnızca geri kamerayla elle aç",
+    "pl": "Otwórz ręcznie z samą kamerą cofania"
+   },
+   "passi": [
+    {
+     "apri": "com.mg4.cam360"
+    },
+    {
+     "attendi_fino": {
+      "log": "360.posteriore",
+      "contiene": "scelta"
+     },
+     "max_s": 10
+    },
+    {
+     "attendi_s": 4
+    },
+    {
+     "screenshot": "solo-posteriore"
+    },
+    {
+     "chiedi": {
+      "it": "Si vede l'immagine posteriore a tutto schermo, con le linee e senza vista dall'alto né viste laterali? Premi Fatto se sì.",
+      "en": "Do you see the full-screen rear image with lines and no top or side views? Press Done if yes.",
+      "es": "¿Se ve la imagen trasera a pantalla completa, con líneas y sin vista superior ni laterales? Pulsa Hecho si es así.",
+      "de": "Siehst du das Rückbild im Vollbild mit Linien, ohne Draufsicht und Seitenansichten? Drücke Fertig, wenn ja.",
+      "pt": "Vê a imagem traseira em ecrã inteiro, com linhas e sem vista de cima nem laterais? Prima Feito se sim.",
+      "fr": "Vois-tu l'image arrière en plein écran, avec les lignes et sans vue du dessus ni vues latérales ? Appuie sur Terminé si oui.",
+      "tr": "Çizgilerle, üst ve yan görünüm olmadan tam ekran arka görüntü görünüyor mu? Evetse Tamam'a bas.",
+      "pl": "Czy widać tylny obraz na pełnym ekranie, z liniami, bez widoku z góry i bocznych? Naciśnij Gotowe, jeśli tak."
+     },
+     "max_s": 90
+    },
+    {
+     "tocca": {
+      "punto": [
+       0.0375,
+       0.1
+      ]
+     }
+    },
+    {
+     "attendi_s": 2
+    }
+   ]
+  },
+  {
+   "id": "tasto-360",
+   "titolo": {
+    "it": "Tasto 360: si apre una telecamera e si chiude",
+    "en": "360 button: a camera opens and closes",
+    "es": "Botón 360: se abre una cámara y se cierra",
+    "de": "360-Taste: eine Kamera öffnet und schließt sich",
+    "pt": "Botão 360: abre uma câmara e fecha",
+    "fr": "Bouton 360 : une caméra s'ouvre et se ferme",
+    "tr": "360 tuşu: bir kamera açılır ve kapanır",
+    "pl": "Przycisk 360: otwiera się kamera i zamyka"
+   },
+   "passi": [
+    {
+     "home": true
+    },
+    {
+     "chiedi": {
+      "it": "Premi il tasto 360 (volante o launcher), poi Fatto",
+      "en": "Press the 360 button (wheel or launcher), then Done",
+      "es": "Pulsa el botón 360 (volante o launcher) y luego Hecho",
+      "de": "Drücke die 360-Taste (Lenkrad oder Launcher), dann Fertig",
+      "pt": "Prima o botão 360 (volante ou launcher) e depois Feito",
+      "fr": "Appuie sur le bouton 360 (volant ou launcher), puis Terminé",
+      "tr": "360 tuşuna bas (direksiyon veya launcher), sonra Tamam",
+      "pl": "Naciśnij przycisk 360 (kierownica lub launcher), potem Gotowe"
+     },
+     "max_s": 60
+    },
+    {
+     "attendi_fino": {
+      "davanti": "telecamera"
+     },
+     "max_s": 6
+    },
+    {
+     "screenshot": "tasto-360"
+    },
+    {
+     "indietro": true
+    },
+    {
+     "attendi_s": 2
+    },
+    {
+     "home": true
+    }
+   ]
+  },
+  {
+   "id": "anteprima-frecce",
+   "modelli": [
+    "SWI68",
+    "SWI133"
+   ],
+   "titolo": {
+    "it": "Anteprima nel launcher: freccia sinistra e destra",
+    "en": "Launcher preview: left and right indicator",
+    "es": "Vista previa en el launcher: intermitente izquierdo y derecho",
+    "de": "Launcher-Vorschau: Blinker links und rechts",
+    "pt": "Pré-visualização no launcher: pisca esquerdo e direito",
+    "fr": "Aperçu dans le launcher : clignotant gauche et droit",
+    "tr": "Launcher önizlemesi: sol ve sağ sinyal",
+    "pl": "Podgląd w launcherze: lewy i prawy kierunkowskaz"
+   },
+   "passi": [
+    {
+     "home": true
+    },
+    {
+     "attendi_s": 2
+    },
+    {
+     "chiedi": {
+      "it": "Auto in P: metti la freccia a SINISTRA, poi Fatto",
+      "en": "Car in P: switch on the LEFT indicator, then Done",
+      "es": "Coche en P: pon el intermitente IZQUIERDO y luego Hecho",
+      "de": "Auto in P: Blinker LINKS setzen, dann Fertig",
+      "pt": "Carro em P: ligue o pisca ESQUERDO e depois Feito",
+      "fr": "Voiture en P : mets le clignotant GAUCHE, puis Terminé",
+      "tr": "Araç P'de: SOL sinyali aç, sonra Tamam",
+      "pl": "Auto w P: włącz LEWY kierunkowskaz, potem Gotowe"
+     },
+     "max_s": 60
+    },
+    {
+     "attendi_fino": {
+      "log": "360.anteprima",
+      "contiene": "lato sinistro"
+     },
+     "max_s": 8
+    },
+    {
+     "attendi_s": 2
+    },
+    {
+     "screenshot": "anteprima-sinistra"
+    },
+    {
+     "chiedi": {
+      "it": "Spegni la freccia e mettila a DESTRA, poi Fatto",
+      "en": "Turn the indicator off and switch on the RIGHT one, then Done",
+      "es": "Apaga el intermitente y pon el DERECHO, luego Hecho",
+      "de": "Blinker aus und RECHTS setzen, dann Fertig",
+      "pt": "Desligue o pisca e ligue o DIREITO, depois Feito",
+      "fr": "Éteins le clignotant et mets le DROIT, puis Terminé",
+      "tr": "Sinyali kapat ve SAĞ sinyali aç, sonra Tamam",
+      "pl": "Wyłącz kierunkowskaz i włącz PRAWY, potem Gotowe"
+     },
+     "max_s": 60
+    },
+    {
+     "attendi_fino": {
+      "log": "360.anteprima",
+      "contiene": "lato destro"
+     },
+     "max_s": 8
+    },
+    {
+     "attendi_s": 2
+    },
+    {
+     "screenshot": "anteprima-destra"
+    },
+    {
+     "chiedi": {
+      "it": "Spegni la freccia, poi Fatto",
+      "en": "Turn the indicator off, then Done",
+      "es": "Apaga el intermitente y luego Hecho",
+      "de": "Blinker aus, dann Fertig",
+      "pt": "Desligue o pisca, depois Feito",
+      "fr": "Éteins le clignotant, puis Terminé",
+      "tr": "Sinyali kapat, sonra Tamam",
+      "pl": "Wyłącz kierunkowskaz, potem Gotowe"
+     },
+     "max_s": 60
+    },
+    {
+     "attendi_fino": {
+      "log": "360.anteprima",
+      "contiene": "chiusa"
+     },
+     "max_s": 10
+    }
+   ]
+  },
+  {
+   "id": "impostazioni",
+   "titolo": {
+    "it": "Impostazioni: sezioni, Sistema e Disinstalla rosso",
+    "en": "Settings: sections, System and red Uninstall",
+    "es": "Ajustes: secciones, Sistema y Desinstalar en rojo",
+    "de": "Einstellungen: Bereiche, System und rotes Deinstallieren",
+    "pt": "Definições: secções, Sistema e Desinstalar a vermelho",
+    "fr": "Réglages : sections, Système et Désinstaller en rouge",
+    "tr": "Ayarlar: bölümler, Sistem ve kırmızı Kaldır",
+    "pl": "Ustawienia: sekcje, System i czerwone Odinstaluj"
+   },
+   "passi": [
+    {
+     "apri": "com.mg4.cam360"
+    },
+    {
+     "attendi_s": 3
+    },
+    {
+     "tocca": {
+      "punto": [
+       0.704,
+       0.1
+      ]
+     }
+    },
+    {
+     "attendi_fino": {
+      "presente": {
+       "res": "h_reverse"
+      }
+     },
+     "max_s": 5
+    },
+    {
+     "screenshot": "impostazioni-retromarcia"
+    },
+    {
+     "tocca": {
+      "res": "h_system"
+     }
+    },
+    {
+     "attendi_fino": {
+      "presente": {
+       "res": "s_uninstall"
+      }
+     },
+     "max_s": 5
+    },
+    {
+     "screenshot": "impostazioni-sistema"
+    },
+    {
+     "tocca": {
+      "res": "h_look"
+     }
+    },
+    {
+     "attendi_s": 1
+    },
+    {
+     "screenshot": "impostazioni-aspetto"
+    },
+    {
+     "indietro": true
+    },
+    {
+     "attendi_s": 1
+    },
+    {
+     "indietro": true
+    }
+   ],
+   "modelli": [
+    "SWI68",
+    "SWI133"
+   ]
+  },
+  {
+   "id": "impostazioni-solo-posteriore",
+   "modelli": [
+    "SWI69",
+    "SWI132"
+   ],
+   "titolo": {
+    "it": "Impostazioni con la sola retrocamera: voci nascoste",
+    "en": "Settings with rear camera only: hidden items",
+    "es": "Ajustes con solo cámara trasera: opciones ocultas",
+    "de": "Einstellungen nur Rückfahrkamera: ausgeblendete Punkte",
+    "pt": "Definições só com câmara traseira: itens ocultos",
+    "fr": "Réglages avec caméra de recul seule : éléments masqués",
+    "tr": "Yalnızca geri kamerayla ayarlar: gizli öğeler",
+    "pl": "Ustawienia z samą kamerą cofania: ukryte pozycje"
+   },
+   "passi": [
+    {
+     "apri": "com.mg4.cam360"
+    },
+    {
+     "attendi_s": 3
+    },
+    {
+     "tocca": {
+      "punto": [
+       0.9625,
+       0.1
+      ]
+     }
+    },
+    {
+     "attendi_fino": {
+      "presente": {
+       "res": "h_reverse"
+      }
+     },
+     "max_s": 5
+    },
+    {
+     "verifica": {
+      "presente": {
+       "res": "s_rear_reverse"
+      }
+     }
+    },
+    {
+     "verifica": {
+      "assente": {
+       "res": "h_preview"
+      }
+     }
+    },
+    {
+     "screenshot": "impostazioni-posteriore"
+    },
+    {
+     "indietro": true
+    },
+    {
+     "attendi_s": 1
+    },
+    {
+     "indietro": true
+    }
+   ]
+  },
+  {
+   "id": "retromarcia",
+   "titolo": {
+    "it": "Retromarcia: si apre una telecamera entro pochi secondi",
+    "en": "Reverse: a camera opens within a few seconds",
+    "es": "Marcha atrás: se abre una cámara en pocos segundos",
+    "de": "Rückwärtsgang: Kamera öffnet sich in wenigen Sekunden",
+    "pt": "Marcha-atrás: abre-se uma câmara em poucos segundos",
+    "fr": "Marche arrière : une caméra s'ouvre en quelques secondes",
+    "tr": "Geri vites: birkaç saniyede bir kamera açılır",
+    "pl": "Bieg wsteczny: kamera otwiera się w kilka sekund"
+   },
+   "passi": [
+    {
+     "home": true
+    },
+    {
+     "chiedi": {
+      "it": "Auto ferma, piede sul freno: metti la R e premi Fatto",
+      "en": "Car stopped, foot on the brake: select R and press Done",
+      "es": "Coche parado, pie en el freno: pon la R y pulsa Hecho",
+      "de": "Auto steht, Fuß auf der Bremse: R einlegen und Fertig drücken",
+      "pt": "Carro parado, pé no travão: meta a R e prima Feito",
+      "fr": "Voiture à l'arrêt, pied sur le frein : passe la R et appuie sur Terminé",
+      "tr": "Araç duruyor, ayak frende: R'ye al ve Tamam'a bas",
+      "pl": "Auto stoi, noga na hamulcu: wrzuć R i naciśnij Gotowe"
+     },
+     "max_s": 60
+    },
+    {
+     "attendi_fino": {
+      "davanti": "telecamera"
+     },
+     "max_s": 5
+    },
+    {
+     "attendi_s": 3
+    },
+    {
+     "screenshot": "retromarcia"
+    },
+    {
+     "chiedi": {
+      "it": "Rimetti la P e premi Fatto",
+      "en": "Put it back in P and press Done",
+      "es": "Vuelve a poner la P y pulsa Hecho",
+      "de": "Wieder P einlegen und Fertig drücken",
+      "pt": "Volte a meter a P e prima Feito",
+      "fr": "Remets la P et appuie sur Terminé",
+      "tr": "Tekrar P'ye al ve Tamam'a bas",
+      "pl": "Wróć na P i naciśnij Gotowe"
+     },
+     "max_s": 60
+    },
+    {
+     "attendi_s": 3
+    },
+    {
+     "verifica": {
+      "log": "360.originale",
+      "non_contiene": "ERRORE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sentinella-avvio-fine",
+   "modelli": [
+    "SWI68",
+    "SWI133"
+   ],
+   "cambia": true,
+   "titolo": {
+    "it": "Sentinella: avvio e annullamento durante il conto alla rovescia (senza registrare)",
+    "en": "Sentry: start and cancel during the countdown (no recording)",
+    "es": "Centinela: inicio y cancelación durante la cuenta atrás (sin grabar)",
+    "de": "Wächter: Start und Abbruch im Countdown (ohne Aufnahme)",
+    "pt": "Sentinela: início e cancelamento na contagem (sem gravar)",
+    "fr": "Sentinelle : lancement et annulation pendant le compte à rebours (sans enregistrer)",
+    "tr": "Nöbetçi: geri sayımda başlat ve iptal et (kayıt yok)",
+    "pl": "Strażnik: start i anulowanie w odliczaniu (bez nagrywania)"
+   },
+   "passi": [
+    {
+     "apri": "com.mg4.cam360"
+    },
+    {
+     "attendi_s": 3
+    },
+    {
+     "tocca": {
+      "punto": [
+       0.704,
+       0.1
+      ]
+     }
+    },
+    {
+     "attendi_fino": {
+      "presente": {
+       "res": "h_sentinel"
+      }
+     },
+     "max_s": 5
+    },
+    {
+     "tocca": {
+      "res": "h_sentinel"
+     }
+    },
+    {
+     "attendi_fino": {
+      "presente": {
+       "res": "sn_start"
+      }
+     },
+     "max_s": 20
+    },
+    {
+     "screenshot": "sentinella-impostazioni"
+    },
+    {
+     "tocca": {
+      "res": "sn_start"
+     }
+    },
+    {
+     "attendi_fino": {
+      "presente": {
+       "res": "sn_confirm_title"
+      }
+     },
+     "max_s": 5
+    },
+    {
+     "tocca": {
+      "res": "sn_start",
+      "indice": 1
+     }
+    },
+    {
+     "attendi_fino": {
+      "log": "360.sentinella",
+      "contiene": "conto alla rovescia"
+     },
+     "max_s": 8
+    },
+    {
+     "attendi_s": 3
+    },
+    {
+     "screenshot": "sentinella-conto"
+    },
+    {
+     "tocca": {
+      "res": "sn_cancel"
+     }
+    },
+    {
+     "attendi_fino": {
+      "log": "360.sentinella",
+      "contiene": "annullata"
+     },
+     "max_s": 8
+    },
+    {
+     "verifica": {
+      "log": "360.sentinella",
+      "non_contiene": "clip 1"
+     }
+    }
+   ],
+   "ripristino": [
+    {
+     "home": true
+    }
+   ]
+  },
+  {
+   "id": "invio-log",
+   "titolo": {
+    "it": "Invio del log",
+    "en": "Log upload",
+    "es": "Envío del registro",
+    "de": "Log senden",
+    "pt": "Envio do registo",
+    "fr": "Envoi du journal",
+    "tr": "Log gönderimi",
+    "pl": "Wysłanie logu"
+   },
+   "passi": [
+    {
+     "manda_log": true
+    }
+   ]
+  }
+ ]
+}

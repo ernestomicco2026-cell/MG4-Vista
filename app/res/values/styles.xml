@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- la finestra nasce nera e senza animazione: in retromarcia l'immagine deve comparire subito -->
+<resources>
+    <style name="Cam360" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/cam_bg</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <color name="cam_bg">#FF000000</color>
+</resources>

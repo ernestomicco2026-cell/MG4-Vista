@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generato da i18n.py: non modificare a mano -->
+<resources>
+    <string name="app_name" formatted="false">MG4 Vista</string>
+    <string name="n_watch" formatted="false">Bereit für den Rückwärtsgang</string>
+    <string name="v_front" formatted="false">Vorne</string>
+    <string name="v_back" formatted="false">Hinten</string>
+    <string name="v_left" formatted="false">Links</string>
+    <string name="v_right" formatted="false">Rechts</string>
+    <string name="b_lines" formatted="false">Hilfslinien</string>
+    <string name="b_wide" formatted="false">Weitwinkel</string>
+    <string name="b_straight" formatted="false">Entzerrt</string>
+    <string name="b_close" formatted="false">Schließen</string>
+    <string name="st_loading" formatted="false">Kameras werden gestartet…</string>
+    <string name="st_error">Kameras in MG4 Vista nicht verfügbar: %1$s</string>
+    <string name="st_blocked" formatted="false">Nach dem letzten Fehler öffnet der Rückwärtsgang die originale 360-Ansicht. Unten kannst du MG4 Vista erneut testen.</string>
+    <string name="st_no_original" formatted="false">Originale 360-App nicht gefunden: MG4 Vista nutzt ihren Motor und die Kalibrierung des Autos.</string>
+    <string name="st_too_fast" formatted="false">Zu schnell: die 360-Ansicht schließt sich</string>
+    <string name="st_sensors_fail" formatted="false">Parksensoren gestört</string>
+    <string name="st_rcta" formatted="false">Fahrzeug nähert sich</string>
+    <string name="st_stop" formatted="false">STOP</string>
+    <string name="st_check" formatted="false">Achte immer auf die Umgebung des Autos</string>
+    <string name="s_title" formatted="false">MG4-Vista-Einstellungen</string>
+    <string name="s_language" formatted="false">Sprache</string>
+    <string name="s_auto" formatted="false">Automatisch</string>
+    <string name="s_side" formatted="false">Lenkseite</string>
+    <string name="s_side_sub" formatted="false">Kamera auf der Fahrerseite, wie das Original. Automatisch: aus der Fahrzeugkonfiguration</string>
+    <string name="s_takeover" formatted="false">MG4 Vista im Rückwärtsgang öffnen</string>
+    <string name="s_takeover_sub" formatted="false">Statt der originalen 360-Ansicht, auch über die 360-Taste. Startet MG4 Vista nicht, öffnet sich das Original.</string>
+    <string name="s_turn" formatted="false">Seitenansicht mit Blinker bei niedriger Geschwindigkeit</string>
+    <string name="s_turn_sub" formatted="false">Unter 15 km/h, wie das Original</string>
+    <string name="s_sensors" formatted="false">Parksensoren</string>
+    <string name="s_corrected" formatted="false">Entzerrtes Bild</string>
+    <string name="s_corrected_sub" formatted="false">Ohne den Weitwinkeleffekt der Kameras</string>
+    <string name="s_model" formatted="false">Modell</string>
+    <string name="s_engine" formatted="false">360-Motor</string>
+    <string name="s_engine_ok" formatted="false">Funktioniert</string>
+    <string name="s_engine_never" formatted="false">Noch nicht getestet: MG4 Vista bei stehendem Auto öffnen</string>
+    <string name="s_engine_blocked">Fehler: %1$s</string>
+    <string name="s_retry" formatted="false">MG4 Vista erneut testen</string>
+    <string name="s_original" formatted="false">Originale 360 öffnen</string>
+    <string name="s_diag" formatted="false">Diagnose senden</string>
+    <string name="s_diag_result">Diagnose: %1$s</string>
+    <string name="v_top" formatted="false">Von oben</string>
+    <string name="st_turn" formatted="false">Blinker</string>
+    <string name="s_color" formatted="false">Fahrzeugfarbe</string>
+    <string name="s_color_unknown">Automatisch: Farbcode %1$s noch unbekannt (Arctic White). Sende die Diagnose, um ihn hinzuzufügen.</string>
+    <string name="st_covered" formatted="false">Kamera verdeckt oder verschmutzt</string>
+    <string name="s_obstacle" formatted="false">Frontansicht bei nahem Hindernis</string>
+    <string name="s_obstacle_sub" formatted="false">In D unter 5 km/h, wenn die vorderen Sensoren ein Hindernis erkennen</string>
+    <string name="s_test" formatted="false">Automatischer Test</string>
+    <string name="s_test_sub" formatted="false">Auto in P und stehend: testet Motor, Kameras und Sensoren und sendet das Ergebnis. Der Bildschirm schließt sich.</string>
+    <string name="l_none" formatted="false">Keine</string>
+    <string name="l_static" formatted="false">Statisch</string>
+    <string name="l_dynamic" formatted="false">Dynamisch</string>
+    <string name="l_both" formatted="false">Statisch + dynamisch</string>
+    <string name="s_lines" formatted="false">Parkhilfslinien</string>
+    <string name="h_open" formatted="false">Automatisches Öffnen</string>
+    <string name="h_view" formatted="false">Bild</string>
+    <string name="h_system" formatted="false">System</string>
+    <string name="s_import" formatted="false">Von der originalen 360 übernehmen</string>
+    <string name="s_import_sub" formatted="false">Parklinien und Öffnen mit dem Blinker, wie in der Original-App eingestellt</string>
+    <string name="sec_system_sub" formatted="false">Updates, Tests, Deinstallieren</string>
+    <string name="b_import" formatted="false">Übernehmen</string>
+    <string name="b_open" formatted="false">Öffnen</string>
+    <string name="b_start" formatted="false">Starten</string>
+    <string name="b_send" formatted="false">Senden</string>
+    <string name="st_obstacle_close" formatted="false">Hindernis sehr nah!</string>
+    <string name="v_wheels" formatted="false">Räder</string>
+    <string name="w_fl" formatted="false">Vorne links</string>
+    <string name="w_fr" formatted="false">Vorne rechts</string>
+    <string name="w_rl" formatted="false">Hinten links</string>
+    <string name="w_rr" formatted="false">Hinten rechts</string>
+    <string name="s_guides" formatted="false">Linien in der Draufsicht</string>
+    <string name="g_original" formatted="false">Original</string>
+    <string name="g_path" formatted="false">Fahrweg</string>
+    <string name="g_both" formatted="false">Beide</string>
+    <string name="s_guides_sub" formatted="false">Der Fahrweg folgt der Lenkung und zeigt 0,5, 1 und 2 Meter; gestrichelt der Teil des Autos, der in der Kurve ausschwenkt.</string>
+    <string name="s_wheelzoom" formatted="false">Radvergrößerung</string>
+    <string name="z_far" formatted="false">Weit</string>
+    <string name="z_mid" formatted="false">Mittel</string>
+    <string name="z_near" formatted="false">Nah</string>
+    <string name="s_cambars" formatted="false">Sensoren im Bild</string>
+    <string name="s_cambars_sub" formatted="false">Farbige Balken auf dem Boden in Front- und Heckkamera (ungefähre Position)</string>
+    <string name="s_steer_inv" formatted="false">Lenkung umkehren</string>
+    <string name="s_steer_inv_sub" formatted="false">Einschalten, wenn der Fahrweg entgegen dem Lenkrad abbiegt</string>
+    <string name="b_cancel" formatted="false">Abbrechen</string>
+    <string name="d_360" formatted="false">360°-Kameras</string>
+    <string name="d_rear" formatted="false">Nur Rückfahrkamera</string>
+    <string name="d_unknown" formatted="false">Kamera nicht erkannt</string>
+    <string name="h_reverse" formatted="false">Rückwärtsgang</string>
+    <string name="h_views" formatted="false">Ansichten</string>
+    <string name="h_sensors" formatted="false">Sensoren und Linien</string>
+    <string name="h_preview" formatted="false">Vorschau</string>
+    <string name="h_sentinel" formatted="false">Wächter</string>
+    <string name="h_look" formatted="false">Aussehen und Sprache</string>
+    <string name="h_updates" formatted="false">Updates</string>
+    <string name="h_diag" formatted="false">Tests und Diagnose</string>
+    <string name="sec_reverse_sub" formatted="false">Wer die Kamera öffnet, Blinker, Hindernisse</string>
+    <string name="sec_views_sub" formatted="false">Bild, Räder, Lenkseite, Farbe, Modell</string>
+    <string name="sec_sensors_sub" formatted="false">Parklinien, Fahrweg, Sensoren</string>
+    <string name="sec_preview_sub" formatted="false">Blinkerkamera im Launcher</string>
+    <string name="sec_sentinel_sub" formatted="false">Nimmt auf, wenn du weg bist</string>
+    <string name="sec_look_sub" formatted="false">Design und Sprache</string>
+    <string name="s_owner" formatted="false">Kamera im Rückwärtsgang</string>
+    <string name="s_owner_sub">Die App „%1$s“ ist auch installiert: Damit es keine Konflikte gibt, öffnet im Rückwärtsgang nur die hier gewählte App die Kamera. Ist „%1$s“ gewählt, öffnet sich MG4 Vista nur von Hand.</string>
+    <string name="s_original_sub" formatted="false">Die Kamera des Autos, wie sie ist</string>
+    <string name="s_rear_reverse" formatted="false">Im Rückwärtsgang bleibt die Originalkamera</string>
+    <string name="s_rear_reverse_sub" formatted="false">Dieses Auto hat nur die Rückfahrkamera: MG4 Vista zeigt sie, wenn du die App von Hand öffnest, mit Linien und Sensoren. Im Rückwärtsgang arbeitet die App des Autos, MG4 Vista fasst sie nicht an. Das Ersetzen im Rückwärtsgang kommt, sobald ein Test im Auto zeigt, wie es sicher geht.</string>
+    <string name="s_unknown_sub" formatted="false">MG4 Vista hat die Kamera-App des Autos nicht gefunden: Sie öffnet nichts von selbst und lässt das Original arbeiten.</string>
+    <string name="st_no_camera" formatted="false">Kamera des Autos nicht erkannt</string>
+    <string name="st_no_image" formatted="false">kein Bild von der Rückfahrkamera</string>
+    <string name="s_rear_lines_sub" formatted="false">Mit nur Rückfahrkamera zeichnet MG4 Vista die Linien: Sie folgen der Lenkung, ungefähre Position.</string>
+    <string name="s_sensors_sub" formatted="false">Sensorbalken und Mindestabstand</string>
+    <string name="s_preview" formatted="false">Vorschau in der Launcher-Kachel</string>
+    <string name="s_preview_sub" formatted="false">Mit dem Blinker kann der MG4-Launcher die Seitenkamera in der Auto-Kachel zeigen</string>
+    <string name="s_preview_info" formatted="false">Die Vorschau schließt sich im Rückwärtsgang, mit der 360-Taste und wenn MG4 Vista offen ist von selbst: Die Kameras nutzt immer nur eine Sache. Dafür braucht es eine Launcher-Version, die sich mit MG4 Vista verbinden kann.</string>
+    <string name="s_theme" formatted="false">Design</string>
+    <string name="s_theme_sub" formatted="false">Automatisch: Tag und Nacht wie der MG4-Launcher</string>
+    <string name="t_auto" formatted="false">Automatisch</string>
+    <string name="t_day" formatted="false">Tag</string>
+    <string name="t_night" formatted="false">Nacht</string>
+    <string name="s_uninstall" formatted="false">MG4 Vista deinstallieren</string>
+    <string name="s_uninstall_q" formatted="false">MG4 Vista deinstallieren?</string>
+    <string name="s_uninstall_body" formatted="false">Zuerst wird die Originalkamera genau wie vorher: Rückwärtsgang und 360-Taste öffnen sie. Dann fragt Android nach der Bestätigung.</string>
+    <string name="u_state" formatted="false">Status</string>
+    <string name="u_never" formatted="false">Noch nicht geprüft</string>
+    <string name="u_check" formatted="false">Prüfen</string>
+    <string name="u_ask" formatted="false">Mit mobilen Daten: vorher fragen</string>
+    <string name="u_ask_sub" formatted="false">Im WLAN laden Updates von selbst. Mit den mobilen Daten des Autos wird vorher gefragt, auch bei Pflicht-Updates: Das Auto hat nur wenige MB.</string>
+    <string name="u_found">Neue Version %1$s</string>
+    <string name="u_mandatory" formatted="false">Pflicht</string>
+    <string name="u_data_ask">Größe %1$s. Du nutzt die mobilen Daten des Autos, die nur wenige MB haben: jetzt herunterladen?</string>
+    <string name="u_download" formatted="false">Herunterladen</string>
+    <string name="sn_title" formatted="false">Wächter</string>
+    <string name="sn_banner" formatted="false">Wächter aktiv: Dieses Auto zeichnet seine Kameras auf</string>
+    <string name="sn_countdown">Start in %1$d s</string>
+    <string name="sn_leave" formatted="false">Steig mit dem Schlüssel aus und schließ die Türen, ohne mit dem Schlüssel zu verriegeln: MG4 Vista verriegelt sie.</string>
+    <string name="sn_left" formatted="false">Verbleibende Zeit</string>
+    <string name="sn_events">Aufgezeichnete Ereignisse: %1$d</string>
+    <string name="sn_rear_only" formatted="false">Bei diesem Auto nutzt der Wächter nur die Rückfahrkamera und die Parksensoren.</string>
+    <string name="sn_cancel" formatted="false">Abbrechen</string>
+    <string name="sn_stop" formatted="false">Wächter beenden</string>
+    <string name="sn_ended" formatted="false">Wächter beendet</string>
+    <string name="sn_summary">%1$d Ereignisse, während du weg warst · %2$d Clips</string>
+    <string name="sn_clips_where" formatted="false">Die Clips findest du unter Einstellungen → Dashcam und Clips</string>
+    <string name="sn_checking" formatted="false">Prüfe, was das Auto erlaubt…</string>
+    <string name="sn_ready" formatted="false">Bereit: startet nur in P bei stehendem Auto</string>
+    <string name="sn_missing">Bei diesem Auto nicht verfügbar. Es fehlt: %1$s</string>
+    <string name="sn_state" formatted="false">Wächter</string>
+    <string name="sn_start" formatted="false">Starten</string>
+    <string name="sn_how" formatted="false">So funktioniert es</string>
+    <string name="sn_how_sub" formatted="false">Das Auto bleibt an und verriegelt, die Klimaanlage aus. Es nimmt kurze Clips auf (30 s davor und 30 s danach), nur wenn etwas passiert: Hindernis kommt näher, Stoß, Bewegung. Kein Ton, nichts online. Stopp beim Entriegeln, Gangwechsel, niedriger Batterie oder wenn die Zeit um ist.</string>
+    <string name="sn_min_soc" formatted="false">Mindestladung</string>
+    <string name="sn_hours" formatted="false">Maximale Dauer</string>
+    <string name="sn_where" formatted="false">Speicherort</string>
+    <string name="sn_where_usb" formatted="false">USB-Stick (Ordner MG4Vista/Sentinella)</string>
+    <string name="sn_where_internal" formatted="false">Kein USB-Stick: interner Speicher, mit der unten gewählten Grenze</string>
+    <string name="sn_clips">Gespeicherte Clips (%1$d)</string>
+    <string name="sn_no_clips" formatted="false">Noch keine Clips</string>
+    <string name="sn_play" formatted="false">Ansehen</string>
+    <string name="sn_delete" formatted="false">Löschen</string>
+    <string name="sn_delete_q" formatted="false">Diesen Clip löschen?</string>
+    <string name="sn_ev_sensors" formatted="false">Hindernis in der Nähe</string>
+    <string name="sn_ev_crash" formatted="false">Stoß</string>
+    <string name="sn_ev_motion" formatted="false">Bewegung</string>
+    <string name="sn_confirm_title" formatted="false">Wächter starten?</string>
+    <string name="sn_confirm_body">Mindestladung %1$d%% · maximale Dauer %2$d h · %3$s.\n\nNach 60 s verriegelt MG4 Vista die Türen und schaltet die Klimaanlage aus: Steig mit dem Schlüssel aus, ohne mit dem Schlüssel zu verriegeln (das schaltet das Auto aus). Stopp beim Entriegeln. Nach Ablauf der Zeit oder unter der Ladegrenze schaltet sich das Auto selbst aus.</string>
+    <string name="sn_not_started">Wächter nicht gestartet: %1$s</string>
+    <string name="rq_title" formatted="false">fehlende Voraussetzungen</string>
+    <string name="rq_cameras" formatted="false">Kameras</string>
+    <string name="rq_encoder" formatted="false">Videoaufnahme des Autos</string>
+    <string name="rq_space" formatted="false">Platz für die Clips</string>
+    <string name="rq_car" formatted="false">Fahrzeugdaten (Gang, Batterie, Klima)</string>
+    <string name="rq_doors" formatted="false">Türverriegelung</string>
+    <string name="rq_power" formatted="false">Ausschalten des Autos am Ende</string>
+    <string name="rq_model" formatted="false">Fahrzeugbefehle bei diesem Modell noch nicht verfügbar</string>
+    <string name="sn_err_p" formatted="false">das Auto muss in P stehen</string>
+    <string name="sn_err_service" formatted="false">Dienst nicht gestartet</string>
+    <string name="u_ok" formatted="false">MG4 Vista ist aktuell</string>
+    <string name="u_err" formatted="false">Update fehlgeschlagen: später erneut versuchen</string>
+    <string name="u_na" formatted="false">Prüfung nicht verfügbar (kein Netz oder Version noch nicht veröffentlicht)</string>
+    <string name="u_installing" formatted="false">Wird installiert…</string>
+    <string name="u_waiting" formatted="false">Neue Version wartet auf dein OK</string>
+    <string name="h_dashcam" formatted="false">Dashcam und Clips</string>
+    <string name="sec_dashcam_sub" formatted="false">Nimmt während der Fahrt auf, gespeicherte Clips</string>
+    <string name="dc_on" formatted="false">Dashcam während der Fahrt</string>
+    <string name="dc_on_sub" formatted="false">Startet von selbst beim Fahren und stoppt nach 30 s in P. Pausiert, wenn du MG4 Vista, die Vorschau oder den Wächter öffnest.</string>
+    <string name="dc_button" formatted="false">Taste Ereignis speichern</string>
+    <string name="dc_button_sub" formatted="false">Ein roter Punkt über den anderen Apps während der Aufnahme: ein Tipp speichert 30 s davor und 30 s danach</string>
+    <string name="dc_no_encoder" formatted="false">Nicht verfügbar: das Auto hat keine H.264-Videoaufnahme</string>
+    <string name="dc_usb_yes" formatted="false">USB-Stick vorhanden</string>
+    <string name="dc_usb_yes_sub" formatted="false">Daueraufnahme in MG4Vista/Dashcam, in Teilen von einer Minute: wird der Platz knapp, werden die ältesten gelöscht</string>
+    <string name="dc_usb_no" formatted="false">Ein USB-Stick wird empfohlen</string>
+    <string name="dc_usb_no_sub" formatted="false">Ohne Stick speichert die Dashcam nur Ereignisse (Stöße und Ereignis speichern): der Speicher des Autos ist klein. Mit Stick nimmt sie durchgehend auf.</string>
+    <string name="dc_events" formatted="false">Wo Stöße und Ereignisse gespeichert werden</string>
+    <string name="dc_internal" formatted="false">Interner Speicher</string>
+    <string name="dc_usb" formatted="false">USB-Stick</string>
+    <string name="dc_events_sub" formatted="false">Die Daueraufnahme löscht Ereignisse nie. Auf dem Stick nur, wenn er steckt, sonst im internen Speicher.</string>
+    <string name="dc_limit" formatted="false">Platz für Clips im internen Speicher</string>
+    <string name="dc_recording" formatted="false">Dashcam nimmt auf</string>
+    <string name="dc_save" formatted="false">Ereignis speichern</string>
+    <string name="dc_ev_saved" formatted="false">Von Hand gespeichertes Ereignis</string>
+    <string name="sn_drl" formatted="false">Das Auto bleibt an: Tagfahrlicht (oder bei Dunkelheit die Scheinwerfer) bleibt während des ganzen Wächters an.</string>
+</resources>

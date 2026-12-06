@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MG4 Vista (pacchetto com.mg4.cam360, fino alla 0.3.1 "MG4 360"; un'unica app per SWI68, SWI69, SWI132, SWI133):
+     le telecamere con la grafica delle app MG4. Sulle auto con la 360° usa il motore già installato in auto (app
+     originale com.saicmotor.hmi.aroundview); sulle auto con la sola retrocamera usa Camera2 come l'app originale
+     com.saicmotor.evs. Gira con l'utente di sistema come l'originale (sharedUserId): serve per leggere le telecamere,
+     la calibrazione dell'auto (/configure) e per avviare l'originale come ripiego. Firma platform. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mg4.cam360"
+    android:sharedUserId="android.uid.system">
+
+    <!-- 0.0.1: anteprima per il launcher MG4 e invio dei log per MG4 Collaudo: solo app con la stessa firma platform -->
+    <permission android:name="com.mg4.cam360.permission.ANTEPRIMA" android:protectionLevel="signature" />
+    <permission android:name="com.mg4.cam360.permission.COLLAUDO" android:protectionLevel="signature" />
+    <!-- 0.0.2: "Salva evento" della dashcam da altre app MG4 (launcher, tasti del volante) -->
+    <permission android:name="com.mg4.cam360.permission.EVENTO" android:protectionLevel="signature" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- spegnere / riaccendere il ricevitore della retromarcia della 360 originale -->
+    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+    <!-- marcia, velocità, sterzo, frecce, sensori di parcheggio (come l'originale) -->
+    <uses-permission android:name="android.car.permission.CAR_SPEED" />
+    <uses-permission android:name="android.car.permission.CAR_POWER" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
+    <!-- invio della diagnostica nel repository privato dei log -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 0.0.1: aggiornamenti (Wi-Fi da soli, con i dati solo dopo l'ok) e disinstallazione dal pulsante -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- 0.0.1: sentinella, clip sulla chiavetta USB -->
+    <uses-permission android:name="android.permission.WRITE_MEDIA_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- 0.0.2: pulsante "Salva evento" della dashcam sopra le altre app -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <uses-feature android:glEsVersion="0x00020000" android:required="true" />
+
+    <application
+        android:name=".VistaApp"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_app"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:directBootAware="true"
+        android:extractNativeLibs="true"
+        android:theme="@style/Cam360">
+
+        <uses-library android:name="android.car" android:required="false" />
+
+        <activity
+            android:name=".Cam360Activity"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.mg4.cam360.schermata"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|locale|layoutDirection|density|fontScale"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- il launcher MG4 può aprirla direttamente -->
+            <intent-filter>
+                <action android:name="com.mg4.cam360.APRI" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ReverseService"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- 0.0.1: guardia della telecamera originale, in un processo a parte (se il principale muore, lascia la presa) -->
+        <service
+            android:name=".Guardia"
+            android:process=":guardia"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- 0.0.1: anteprima per il riquadro del launcher MG4 (docs/ANTEPRIMA_API.md) -->
+        <service
+            android:name=".Anteprima"
+            android:exported="true"
+            android:permission="com.mg4.cam360.permission.ANTEPRIMA">
+            <intent-filter>
+                <action android:name="com.mg4.cam360.ANTEPRIMA" />
+            </intent-filter>
+        </service>
+
+        <!-- 0.0.2: dashcam in marcia -->
+        <service
+            android:name=".Dashcam"
+            android:exported="false" />
+
+        <receiver
+            android:name=".Dashcam$SaveReceiver"
+            android:exported="true"
+            android:permission="com.mg4.cam360.permission.EVENTO">
+            <intent-filter>
+                <action android:name="com.mg4.cam360.SALVA_EVENTO" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 0.0.1: sentinella -->
+        <service
+            android:name=".Sentinella"
+            android:exported="false" />
+
+        <activity
+            android:name=".SentinellaActivity"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.mg4.cam360.sentinella"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|locale|layoutDirection|density|fontScale"
+            android:exported="false" />
+
+        <!-- 0.0.1: MG4 Collaudo chiede l'invio del log senza tocchi -->
+        <receiver
+            android:name=".LogReceiver"
+            android:exported="true"
+            android:permission="com.mg4.cam360.permission.COLLAUDO">
+            <intent-filter>
+                <action android:name="com.mg4.cam360.INVIA_LOG" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

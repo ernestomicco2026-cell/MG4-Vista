@@ -1,0 +1,8 @@
+{
+  "version": "0.0.2",
+  "versionCode": 16,
+  "apk": "releases/MG4-Vista-0.0.2.apk",
+  "size": 2689452,
+  "sha256": "b2d5f9b358cf43d103be1ca78ab53c0a645da4daef320484ae3c6dc87f6112ae",
+  "notes": "ALPHA. Dashcam in marcia con data e ora sulle clip (chiavetta USB consigliata; urti ed eventi salvati in memoria interna o su USB, a scelta), pulsante Salva evento, sentinella più completa, apertura dell'originale solo a telecamere libere. Non ancora provata in auto."
+}
