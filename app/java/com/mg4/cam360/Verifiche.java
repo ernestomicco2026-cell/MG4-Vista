@@ -9,7 +9,8 @@ import java.util.zip.ZipFile;
 /**
  * 0.0.1: controlli automatici a ogni avvio del servizio, con esito nei log (✓ / ✗ / "non disponibile"):
  * verifica.originale, verifica.ripiego, verifica.motore, verifica.viste, verifica.sensori, verifica.anteprima,
- * verifica.sentinella, verifica.aggiornamenti. Solo letture: niente telecamere aperte (quello lo fa il test automatico).
+ * verifica.sentinella, verifica.aggiornamenti (0.0.3: verifica.vistaRuote solo "non disponibile" senza 360°: il ✓/✗ lo
+ * scrivono il test automatico e la schermata). Solo letture: niente telecamere aperte (quello lo fa il test automatico).
  */
 final class Verifiche {
     static volatile boolean running;
@@ -75,6 +76,8 @@ final class Verifiche {
         Store.put(c, "verifica.viste", dot == Dotazione.D360 ? "✓ 360°: anteriore, posteriore, sinistra, destra, dall'alto, ruote"
                 : dot == Dotazione.REAR ? "✓ solo posteriore: immagine posteriore, linee, sensori (nascoste: dall'alto, laterali, ruote, anteprima)"
                 : "non disponibile: telecamera non riconosciuta, resta l'originale");
+        // 0.0.3: la vista ruote si verifica davvero (con le immagini) nel test automatico e all'apertura della vista
+        if (dot != Dotazione.D360) Store.put(c, "verifica.vistaRuote", "non disponibile: serve la 360°");
 
         // sensori
         int st = car.ready() ? car.getInt(CarData.PDC_STATUS) : CarData.NONE;

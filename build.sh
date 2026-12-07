@@ -13,7 +13,7 @@ KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-platform}"
 
 source "$ROOT/version.properties"   # VERSION_CODE, VERSION_NAME
-OUT_NAME="MG4-Vista-$VERSION_NAME.apk"
+OUT_NAME="MG4-Vista-$VERSION_NAME${APK_SUFFIX:-}.apk"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/res" "$OUT/gen" "$OUT/classes" "$OUT/dex" "$OUT/tools"

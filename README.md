@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4-Vista-0.0.2.apk"><img alt="Scarica / Download 0.0.2 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.2%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
+<a href="releases/MG4-Vista-0.0.3.apk"><img alt="Scarica / Download 0.0.3 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.3%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -91,8 +91,8 @@ permette una di queste cose, la sentinella non compare.
 
 ### Installazione
 
-Scarica `MG4-Vista-0.0.2.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
-con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.2.apk`). Si installa sopra le versioni di prova
+Scarica `MG4-Vista-0.0.3.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
+con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.3.apk`). Si installa sopra le versioni di prova
 «MG4 360» già in auto, senza disinstallarle.
 
 ### Aggiornamenti
@@ -124,6 +124,20 @@ già un aiuto. Grazie!
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.0.3 (ALPHA)
+
+- Grafica nuova a tre schede, come il launcher: a sinistra marcia, velocità, scelta della visuale con sei tasti
+  grandi e distanza dall'ostacolo; al centro la vista dall'alto, sempre presente; a destra la telecamera. In
+  «Dall'alto» a destra c'è la telecamera di marcia (posteriore in R). Sopra l'immagine non ci sono più pulsanti.
+- Pressione delle gomme accanto alle ruote: si accende nelle impostazioni (Sensori), di serie è spenta.
+- Sola retrocamera: scheda dei dati a sinistra e retrocamera grande.
+- Vista Ruote: le quattro immagini si vedono di nuovo (prima i riquadri restavano neri). Se la copia non riesce si
+  vedono le telecamere laterali intere, mai riquadri neri.
+- Vista Ruote: il nome «Post. sinistra» non finisce più sopra l'avviso in basso.
+- Vista dall'alto, anche nel riquadro piccolo e nella vista Ruote: l'auto copre tutta la zona sotto la macchina, niente
+  più rettangolo nero.
+- Nuova verifica della vista Ruote e colore medio di ogni telecamera nei log, per il confronto con la 360 originale.
 
 #### 0.0.2 (ALPHA)
 - Dashcam in marcia: registrazione continua sulla chiavetta USB, urti e «Salva evento» con 30 s prima e dopo,
@@ -182,8 +196,8 @@ on. If the car does not allow one of these things, the sentry does not show up.
 
 ### Installation
 
-Download `MG4-Vista-0.0.2.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
-the car's file manager, or `adb install -r MG4-Vista-0.0.2.apk`). It installs over the “MG4 360” test versions already
+Download `MG4-Vista-0.0.3.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
+the car's file manager, or `adb install -r MG4-Vista-0.0.3.apk`). It installs over the “MG4 360” test versions already
 in the car, without uninstalling them.
 
 ### Updates
@@ -212,6 +226,20 @@ amount**: even **€2** helps to keep testing new versions in the car. A star or
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.0.3 (ALPHA)
+
+- New three-panel layout, like the launcher: on the left gear, speed, six large view buttons and the distance to the
+  nearest obstacle; in the middle the top view, always there; on the right the camera. In “Top view” the right panel
+  shows the driving camera (rear in R). No more buttons over the image.
+- Tyre pressure next to the wheels: switch it on in the settings (Sensors), off by default.
+- Rear camera only: data panel on the left and a large rear camera.
+- Wheels view: the four images show again (the tiles used to stay black). If the copy fails you get the full side
+  cameras, never black tiles.
+- Wheels view: the “Rear left” label no longer sits on top of the notice at the bottom.
+- Top view, also in the small panel and in the Wheels view: the car covers the whole area under the car, no more black
+  rectangle.
+- New check for the Wheels view and average colour of each camera in the logs, to compare with the original 360.
 
 #### 0.0.2 (ALPHA)
 - Dashcam while driving: continuous recording on the USB stick, impacts and “Save event” with 30 s before and after,

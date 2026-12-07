@@ -58,6 +58,9 @@ final class SettingsPanel extends FrameLayout {
 
         void camBarsChanged(boolean on);
 
+        /** 0.0.3 */
+        void tiresChanged(boolean on);
+
         void wheelZoomChanged(int z);
 
         void steerInvertChanged(boolean on);
@@ -382,6 +385,7 @@ final class SettingsPanel extends FrameLayout {
         LinearLayout card = card(c);
         card.addView(row(c, L.s(R.string.s_sensors), L.s(R.string.s_sensors_sub), toggle(c, Store.sensors(c), host::sensorsChanged), false));
         card.addView(row(c, L.s(R.string.s_cambars), L.s(R.string.s_cambars_sub), toggle(c, Store.camBars(c), host::camBarsChanged), false));
+        if (is360) card.addView(row(c, L.s(R.string.s_tires), L.s(R.string.s_tires_sub), toggle(c, Store.showTires(c), host::tiresChanged), false));
         card.addView(row(c, L.s(R.string.s_steer_inv), L.s(R.string.s_steer_inv_sub), toggle(c, Store.steerInvert(c), host::steerInvertChanged), true));
         col.addView(card, topFull(14));
     }

@@ -215,7 +215,10 @@ final class AutoTest {
                     ok, bad, lastErr, secs, ok / Math.max(0.1f, secs)));
             if (abort) r.append("interrotto (retromarcia o schermata aperta)\n");
             else if (ok == 0) fail(c, "nessuna immagine dalle telecamere (" + lastErr + ")");
-            else Store.setEngineOk(c, "test automatico · " + engine.version);
+            else {
+                Store.setEngineOk(c, "test automatico · " + engine.version);
+                r.append(wheelTiles(c, engine, box)).append('\n');
+            }
         } catch (Throwable e) {
             r.append("ERRORE: ").append(e).append('\n');
             fail(c, "test: " + e);
@@ -231,6 +234,64 @@ final class AutoTest {
             r.append("durata prova: ").append(System.currentTimeMillis() - t0).append(" ms\n");
         }
         return r.toString();
+    }
+
+    /**
+     * 0.0.3: prova della vista "Ruote" con la stessa strada della schermata: vista dall'alto disegnata dal motore,
+     * copia dei quattro pezzi intorno alle ruote in texture (TileBlit), schermo pulito, texture rimesse e luminosità
+     * misurata. Prima della copia si fanno le stesse chiamate della schermata (GL_LINE_SMOOTH), che in ES 2 lasciano
+     * l'errore 1280 in coda: così si prova anche che non blocca più la copia. Scrive verifica.vistaRuote.
+     */
+    private static String wheelTiles(Context c, AvmEngine engine, float[] box) {
+        try {
+            int tw = AvmEngine.TOP_W, th = AvmEngine.TOP_H;
+            float l = 171, t = 194, rr = 279, bb = 446;   // riquadro tipico della MG4 (log 0.0.2), se il motore non lo dà
+            if (box != null && box[2] > box[0] && box[3] > box[1] && box[2] <= tw && box[3] <= th) {
+                l = box[0]; t = box[1]; rr = box[2]; bb = box[3];
+            }
+            int s = 100;
+            // pezzi (x, y dall'alto) accanto alle ruote: fuori dalla zona cieca, metà sopra e metà sotto l'asse
+            float[][] at = {{l - s, t + 20}, {rr, t + 20}, {l - s, bb - 20 - s}, {rr, bb - 20 - s}};
+            TileBlit tb = new TileBlit();
+            int[][] gl = new int[4][];
+            boolean copied = true;
+            for (int i = 0; i < 4; i++) {
+                GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
+                GLES20.glViewport(0, 0, tw, th);
+                GLES20.glEnable(0x0B20);   // GL_LINE_SMOOTH: come la schermata (in ES 2 dà l'errore 1280)
+                engine.draw(512);
+                int x = Math.max(0, Math.round(at[i][0])), y = Math.max(0, Math.round(th - at[i][1] - s));
+                gl[i] = new int[]{x, y, s, s};
+                if (!tb.copy(i, x, y, s, s)) copied = false;
+            }
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
+            if (!copied) {
+                Store.put(c, "verifica.vistaRuote", "✗ copia nei riquadri non riuscita (" + tb.error + "): la schermata mostra le telecamere laterali intere");
+                return "vista ruote: copia ERRORE " + tb.error;
+            }
+            StringBuilder lum = new StringBuilder();
+            int dark = 0;
+            for (int i = 0; i < 4; i++) {
+                tb.draw(i, gl[i][0], gl[i][1], s, s, AvmEngine.VIEW_W + AvmEngine.TOP_W, AvmEngine.VIEW_H);
+            }
+            GLES20.glFinish();
+            for (int i = 0; i < 4; i++) {
+                java.nio.ByteBuffer px = java.nio.ByteBuffer.allocateDirect(s * 4);
+                GLES20.glReadPixels(gl[i][0], gl[i][1] + s / 2, s, 1, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, px);
+                long sum = 0;
+                for (int k = 0; k < s; k++) sum += (px.get(k * 4) & 0xFF) + (px.get(k * 4 + 1) & 0xFF) + (px.get(k * 4 + 2) & 0xFF);
+                int v = (int) (sum / (s * 3));
+                if (v < Cam360Activity.WHEEL_MIN_LUMA) dark++;
+                lum.append(i == 0 ? "" : ", ").append(v);
+            }
+            String stale = tb.staleError != 0 ? " · errore GL " + tb.staleError + " in coda tolto prima della copia" : "";
+            Store.put(c, "verifica.vistaRuote", dark == 0 ? "✓ immagine nei 4 riquadri (luminosità " + lum + ")" + stale
+                    : "✗ " + dark + " riquadri scuri (luminosità " + lum + ", soglia " + Cam360Activity.WHEEL_MIN_LUMA + ")" + stale);
+            return "vista ruote: luminosità " + lum + stale;
+        } catch (Throwable e) {
+            Store.put(c, "verifica.vistaRuote", "non disponibile: " + e.getClass().getSimpleName());
+            return "vista ruote: ERRORE " + e;
+        }
     }
 
     /** Errore del motore nel test: come nella schermata, la retromarcia torna alla 360 originale. */

@@ -20,6 +20,11 @@
     <string name="st_rcta" formatted="false">Vehicle approaching</string>
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Always check the surroundings of the car</string>
+    <string name="w_fallback" formatted="false">Wheel view not available: full side cameras</string>
+    <string name="i_view" formatted="false">View</string>
+    <string name="i_nearest" formatted="false">Nearest obstacle</string>
+    <string name="s_tires" formatted="false">Tyre pressure</string>
+    <string name="s_tires_sub" formatted="false">Values in bar next to the wheels in the top view</string>
     <string name="s_title" formatted="false">MG4 Vista settings</string>
     <string name="s_language" formatted="false">Language</string>
     <string name="s_auto" formatted="false">Automatic</string>

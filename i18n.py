@@ -33,6 +33,11 @@ S = {
     "st_rcta": ("Veicolo in arrivo", "Vehicle approaching", "Vehículo acercándose", "Fahrzeug nähert sich", "Veículo a aproximar-se", "Véhicule en approche", "Araç yaklaşıyor", "Nadjeżdża pojazd"),
     "st_stop": ("STOP", "STOP", "STOP", "STOP", "STOP", "STOP", "DUR", "STOP"),
     "st_check": ("Controlla sempre l'ambiente intorno all'auto", "Always check the surroundings of the car", "Comprueba siempre el entorno del coche", "Achte immer auf die Umgebung des Autos", "Verifique sempre o ambiente à volta do carro", "Vérifie toujours les abords de la voiture", "Aracın çevresini her zaman kontrol et", "Zawsze sprawdzaj otoczenie auta"),
+    "w_fallback": ("Vista ruote non disponibile: telecamere laterali intere", "Wheel view not available: full side cameras", "Vista de ruedas no disponible: cámaras laterales completas", "Radansicht nicht verfügbar: ganze Seitenkameras", "Vista das rodas indisponível: câmaras laterais inteiras", "Vue des roues indisponible : caméras latérales entières", "Tekerlek görünümü yok: yan kameralar tam", "Widok kół niedostępny: całe kamery boczne"),
+    "i_view": ("Visuale", "View", "Vista", "Ansicht", "Vista", "Vue", "Görünüm", "Widok"),
+    "i_nearest": ("Ostacolo più vicino", "Nearest obstacle", "Obstáculo más cercano", "Nächstes Hindernis", "Obstáculo mais próximo", "Obstacle le plus proche", "En yakın engel", "Najbliższa przeszkoda"),
+    "s_tires": ("Pressione delle gomme", "Tyre pressure", "Presión de los neumáticos", "Reifendruck", "Pressão dos pneus", "Pression des pneus", "Lastik basıncı", "Ciśnienie w oponach"),
+    "s_tires_sub": ("Valori in bar accanto alle ruote nella vista dall'alto", "Values in bar next to the wheels in the top view", "Valores en bar junto a las ruedas en la vista superior", "Werte in bar neben den Rädern in der Draufsicht", "Valores em bar junto às rodas na vista de cima", "Valeurs en bar à côté des roues dans la vue du dessus", "Üstten görünümde tekerleklerin yanında bar değerleri", "Wartości w barach obok kół w widoku z góry"),
     # impostazioni
     "s_title": ("Impostazioni MG4 Vista", "MG4 Vista settings", "Ajustes de MG4 Vista", "MG4-Vista-Einstellungen", "Definições do MG4 Vista", "Réglages MG4 Vista", "MG4 Vista ayarları", "Ustawienia MG4 Vista"),
     "s_language": ("Lingua", "Language", "Idioma", "Sprache", "Idioma", "Langue", "Dil", "Język"),

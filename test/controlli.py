@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controlli automatici sul codice e sull'APK di MG4 Vista (parte del controllo finale dei danni).
 
-Uso: python3 test/controlli.py build/MG4-Vista-0.0.2.apk
+Uso: python3 test/controlli.py [build/MG4-Vista-<versione>[-prova].apk]  (senza argomento: l'APK più recente in build/)
 Stampa una riga per controllo (✓/✗) e esce con 1 se uno fallisce.
 """
 import glob
@@ -98,7 +98,9 @@ arch = [v for p2, v in src.items() if p2.endswith("/Archivio.java")][0]
 ok("la registrazione continua cancella solo i suoi spezzoni, mai gli eventi", 'nm.endsWith("_marcia.mp4")' in arch)
 
 # 9. APK: niente librerie SAIC/ArcSoft, niente chiavi in chiaro
-apk = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build/MG4-Vista-0.0.2.apk")
+import glob
+_apks = sorted(glob.glob(os.path.join(ROOT, "build/MG4-Vista-*.apk")), key=os.path.getmtime)
+apk = sys.argv[1] if len(sys.argv) > 1 else (_apks[-1] if _apks else os.path.join(ROOT, "build/MG4-Vista.apk"))
 if os.path.exists(apk):
     z = zipfile.ZipFile(apk)
     names = z.namelist()

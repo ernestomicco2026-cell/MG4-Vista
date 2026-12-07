@@ -45,6 +45,8 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
     static final String ACTION_APP_CLOSE = "com.android.systemui.ACTION_HARD_KEY_APP_CLOSE";
     /** Ingrandimento della vista dall'alto nella scheda grande (altezza della vista / altezza della scheda). */
     static final float TOP_ZOOM = 1.3f;
+    /** 0.0.3: larghezza della scheda dei dati (unità a 720 di altezza). */
+    static final int INFO_W = 360;
     /** Schermata visibile (il test automatico non parte e, se è in corso, si interrompe). */
     static volatile boolean visible;
     /** 0.0.1: ultimo onResume (il servizio controlla che la schermata parta entro 2 s dalla retromarcia). */
@@ -282,6 +284,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         ov.guides = guides;
         ov.wheelZoom = wheelZoom;
         ov.camBars = Store.camBars(this);
+        ov.tiresOn = Store.showTires(this);
         ov.steerInvert = Store.steerInvert(this);
         root.addView(ov, new FrameLayout.LayoutParams(-1, -1));
         root.addOnLayoutChangeListener((v, l, tp, r, btm, ol, ot, or, ob) -> layoutCards());
@@ -290,39 +293,44 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
     }
 
     /**
-     * Disposizione come il launcher (0.2.6): fondo del tema, schede arrotondate (raggio 28) con margine 20 e spazio 16.
+     * Disposizione "B" (0.0.3, scelta di Ernesto): tre schede come il launcher, fondo del tema, raggio 28, margine 20,
+     * spazio 16 (unità = altezza / 720).
      * <ul>
-     *   <li>scheda della telecamera dal lato del guidatore: la telecamera riempie la larghezza ed è ancorata in basso
-     *       (si perde un po' di cielo, paraurti e linee restano interi); quello che esce dalla scheda lo copre il fondo;</li>
-     *   <li>scheda della vista dall'alto dall'altro lato, con le proporzioni del motore (450×640);</li>
-     *   <li>"Dall'alto": la vista dall'alto ingrandita nella scheda grande; nella scheda piccola marce, velocità e distanza.</li>
+     *   <li>scheda dei dati dal lato del guidatore (larga 360): marcia, velocità, scelta della visuale, distanza;</li>
+     *   <li>al centro la vista dall'alto del motore, con le sue proporzioni (450×640), sempre presente;</li>
+     *   <li>dall'altra parte la telecamera, che riempie la larghezza della scheda ed è ancorata in basso; in "Dall'alto"
+     *       è quella di marcia (posteriore in R, anteriore altrimenti), in "Ruote" i quattro riquadri.</li>
      * </ul>
+     * Sola retrocamera: scheda dei dati (senza visuali) e retrocamera grande.
      */
     private void layoutCards() {
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0) return;
-        float k = getResources().getDisplayMetrics().density;
-        int m = Math.round(20 * k), gap = Math.round(16 * k);
+        float u = Math.max(0.5f, h / 720f);
+        int m = Math.round(20 * u), gap = Math.round(16 * u), iw = Math.round(INFO_W * u);
         boolean left = Store.controlsLeft(this);
         int ch = h - 2 * m;
+        ov.panel.set(0, 0, w, h);
+        ov.zoom.setEmpty();
         if (rearOnly) {
-            // una sola scheda a tutta larghezza: l'immagine posteriore la riempie (ritaglio al centro)
-            ov.camCard.set(m, m, w - m, m + ch);
+            int infoL = left ? m : w - m - iw, camL = left ? m + iw + gap : m;
+            int cw = w - 2 * m - gap - iw;
+            ov.info.set(infoL, m, infoL + iw, m + ch);
+            ov.camCard.set(camL, m, camL + cw, m + ch);
             ov.birdCard.setEmpty();
-            ov.panel.set(0, 0, w, h);
-            ov.info.setEmpty();
             ov.camImage.set(ov.camCard);
-            layoutTexture(w - 2 * m, ch, m);
+            layoutTexture(cw, ch, m);
             ov.invalidate();
             return;
         }
         int bw = Math.round(ch * AvmEngine.TOP_W / (float) AvmEngine.TOP_H);
-        int cw = w - 2 * m - gap - bw;
-        int camL = left ? m : m + bw + gap, birdL = left ? m + cw + gap : m;
+        int cw = w - 2 * m - 2 * gap - bw - iw;
+        int infoL = left ? m : w - m - iw;
+        int birdL = left ? m + iw + gap : m + cw + gap;
+        int camL = left ? m + iw + gap + bw + gap : m;
+        ov.info.set(infoL, m, infoL + iw, m + ch);
         ov.camCard.set(camL, m, camL + cw, m + ch);
         ov.birdCard.set(birdL, m, birdL + bw, m + ch);
-        ov.panel.set(0, 0, w, h);
-        ov.info.set(ov.birdCard);
         int vh = Math.round(cw * AvmEngine.VIEW_H / (float) AvmEngine.VIEW_W);
         surfH = h;
         surfW = w;
@@ -334,17 +342,10 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         birdW = bw;
         birdH = ch;
         birdY = m;
-        int zh = Math.round(ch * TOP_ZOOM), zw = Math.round(zh * AvmEngine.TOP_W / (float) AvmEngine.TOP_H);
-        int zx = camL + (cw - zw) / 2, zy = m + (ch - zh) / 2;
-        ov.zoom.set(zx, zy, zx + zw, zy + zh);
-        zoomX = zx;
-        zoomW = zw;
-        zoomH = zh;
-        zoomY = h - zy - zh;
         // immagine della telecamera sullo schermo (ancorata in basso alla scheda)
         ov.camImage.set(camL, m + ch - vh, camL + cw, m + ch);
-        // vista "Ruote": 2×2 sotto il selettore (stesse misure dell'Overlay: unità = altezza / 720)
-        float u = Math.max(0.5f, h / 720f), in = 12 * u, top = m + (22 + 60 + 14) * u, g = 10 * u;
+        // vista "Ruote": 2×2 in tutta la scheda della telecamera (la scelta delle visuali è nella scheda dei dati)
+        float in = 10 * u, g = 10 * u, top = m + in;
         float tw = (cw - 2 * in - g) / 2f, th = (m + ch - in - top - g) / 2f;
         float[] wt = new float[16];
         for (int i = 0; i < 4; i++) {
@@ -374,6 +375,9 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         int vw = root.getWidth(), vh = root.getHeight();
         if (vw <= 0 || vh <= 0) return;
         mx.setScale(iw * s / vw, ih * s / vh, vw / 2f, vh / 2f);
+        // 0.0.3: la scheda non è più al centro dello schermo (c'è la scheda dei dati): si sposta sul suo centro
+        android.graphics.RectF card = ov.camCard;
+        if (card.width() > 0) mx.postTranslate(card.centerX() - vw / 2f, card.centerY() - vh / 2f);
         tex.setTransform(mx);
     }
 
@@ -464,6 +468,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
 
     @Override
     public void onView(int v) {
+        if (v == VIEW_WHEELS && view != VIEW_WHEELS) wheelFrames = 0;   // 0.0.3: nuova verifica dei riquadri
         view = v;
         ov.view = v;
         ov.invalidate();
@@ -592,6 +597,13 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         guides = g;
         Store.setGuides(this, g);
         ov.guides = g;
+        ov.invalidate();
+    }
+
+    @Override
+    public void tiresChanged(boolean on) {
+        Store.setShowTires(this, on);
+        ov.tiresOn = on;
         ov.invalidate();
     }
 
@@ -769,6 +781,12 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         public void onSurfaceCreated(GL10 g, EGLConfig cfg) {
             GLES20.glClearColor(bgR, bgG, bgB, 1f);
             tiles.reset();
+            wheelFrames = 0;
+            if (wheelFallback) {
+                // superficie nuova: si riprova la copia nei riquadri (se non riesce si torna al ripiego, una riga di log)
+                wheelFallback = false;
+                ui.post(() -> ov.wheelFallback = false);
+            }
         }
 
         @Override
@@ -870,9 +888,9 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         if (camW <= 0) return;
         float a = angle;
         int v = view;
-        if (v == VIEW_TOP) {
-            draw2d(g, zoomX, zoomY, zoomW, zoomH, a, false);
-        } else if (v == VIEW_WHEELS) {
+        // 0.0.3: "Dall'alto" = vista dall'alto al centro + telecamera di marcia (posteriore in R, anteriore altrimenti)
+        if (v == VIEW_TOP) v = ov.gear == CarData.GEAR_REVERSE ? VIEW_BACK : VIEW_FRONT;
+        if (v == VIEW_WHEELS) {
             drawWheels(g, a);   // prima i riquadri: se il motore toglie il ritaglio, il resto lo copre la scheda
             draw2d(g, birdX, birdY, birdW, birdH, a, false);
         } else {
@@ -903,8 +921,14 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
             probed = true;
             Store.log(this, "controllo immagine (luminosità media 0-255): vista dall'alto " + brightness(birdX, birdY, birdW, birdH)
                     + ", telecamera " + brightness(camX, Math.max(0, camY), camW, Math.min(camH, surfH))
-                    + (v == VIEW_TOP ? ", dall'alto ingrandita " + brightness(zoomX, Math.max(0, zoomY), zoomW, Math.min(zoomH, surfH)) : "")
                     + ", vista " + v);
+            // 0.0.3: colore medio di ogni telecamera nella vista dall'alto (per il confronto con la 360 originale: una
+            // dominante su tutte = formato colore; su una sola = luce o telecamera). Solo numeri, nessuna immagine.
+            if (v != VIEW_WHEELS) Store.log(this, "colore medio R/G/B nella vista dall'alto: "
+                    + "davanti " + rgb(birdX + birdW * 3 / 10, birdY + birdH * 88 / 100, birdW * 4 / 10, 6)
+                    + ", dietro " + rgb(birdX + birdW * 3 / 10, birdY + birdH * 6 / 100, birdW * 4 / 10, 6)
+                    + ", sinistra " + rgb(birdX + birdW * 3 / 100, birdY + birdH * 4 / 10, birdW / 10, 6)
+                    + ", destra " + rgb(birdX + birdW * 87 / 100, birdY + birdH * 4 / 10, birdW / 10, 6));
         }
     }
 
@@ -921,19 +945,50 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         }
     }
 
+    /** Colore medio "r/g/b" di una striscia di pixel (coordinate OpenGL), "-" se non leggibile. */
+    private static String rgb(int x, int y, int w, int h) {
+        try {
+            if (w <= 0 || h <= 0 || x < 0 || y < 0) return "-";
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.allocateDirect(w * h * 4);
+            GLES20.glReadPixels(x, y, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, b);
+            long r = 0, g = 0, bl = 0;
+            int n = w * h;
+            for (int i = 0; i < n; i++) {
+                r += b.get(i * 4) & 0xFF;
+                g += b.get(i * 4 + 1) & 0xFF;
+                bl += b.get(i * 4 + 2) & 0xFF;
+            }
+            return (r / n) + "/" + (g / n) + "/" + (bl / n);
+        } catch (Throwable e) {
+            return "-";
+        }
+    }
+
     private final TileBlit tiles = new TileBlit();
     private boolean tilesLogged;
+    /** 0.0.3: la copia nei riquadri non riesce su questa superficie: si mostrano le telecamere laterali intere. */
+    private volatile boolean wheelFallback;
+    private volatile int wheelFrames;
+    /** Soglia della verifica dei riquadri (luminosità media 0-255 della riga centrale): nero pieno = 0. */
+    static final int WHEEL_MIN_LUMA = 4;
 
     /**
      * Vista "Ruote" (0.3.1): per ogni riquadro il motore disegna la vista dall'alto ingrandita a schermo pieno, senza
      * ritagli (lo scissor della 0.3.0 cancellava il passaggio interno del motore: riquadri neri), e se ne copia il
      * pezzo della ruota in una texture. Dopo si pulisce lo schermo e le texture tornano nei riquadri.
+     * 0.0.3: se la copia non riesce davvero (errore della copia stessa, non quelli vecchi in coda) niente riquadri neri:
+     * telecamera laterale intera nella metà sinistra e in quella destra, con una scritta piccola (la disegna l'Overlay).
      */
     private void drawWheels(GL10 g, float a) {
         float[] wt = wheelTiles;
+        if (wheelFallback) {
+            drawWheelFallback(wt);
+            return;
+        }
         android.graphics.RectF car = new android.graphics.RectF(), area = new android.graphics.RectF();
         Geometry.carPx(ov.carBox, car);
         int[][] box = new int[4][];
+        boolean failed = false;
         for (int i = 0; i < 4; i++) {
             float l = wt[i * 4], t = wt[i * 4 + 1], r = wt[i * 4 + 2], b = wt[i * 4 + 3];
             if (r - l < 4 || b - t < 4) continue;
@@ -945,13 +1000,58 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
             draw2d(g, Math.round(vl), Math.round(surfH - vt - vh), vw, vh, a, false);
             int[] bx = {Math.round(l), Math.round(surfH - b), Math.round(r - l), Math.round(b - t)};
             if (tiles.copy(i, bx[0], bx[1], bx[2], bx[3])) box[i] = bx;
+            else failed = true;
         }
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
+        if (failed) {
+            // una riga di log sola, poi telecamere laterali intere finché la superficie non viene ricreata
+            wheelFallback = true;
+            Store.log(this, "vista ruote: " + tiles.error + " → telecamere laterali intere");
+            Store.put(this, "verifica.vistaRuote", "✗ copia nei riquadri non riuscita (" + tiles.error + "): telecamere laterali intere");
+            tilesLogged = true;
+            ui.post(() -> {
+                ov.wheelFallback = true;
+                ov.invalidate();
+            });
+            drawWheelFallback(wt);
+            return;
+        }
         int sw = surfW > 0 ? surfW : Math.round(ov.getWidth());
         for (int i = 0; i < 4; i++) if (box[i] != null) tiles.draw(i, box[i][0], box[i][1], box[i][2], box[i][3], sw, surfH);
         if (!tilesLogged) {
             tilesLogged = true;
-            Store.log(this, "vista ruote: " + (tiles.error.isEmpty() ? "copia nei riquadri ok" : tiles.error));
+            Store.log(this, "vista ruote: copia nei riquadri ok"
+                    + (tiles.staleError != 0 ? " (errore GL " + tiles.staleError + " lasciato da altre chiamate, tolto dalla coda)" : ""));
+        }
+        // verifica: dopo un po' di fotogrammi, i quattro riquadri devono avere immagine davvero
+        if (++wheelFrames == 30) {
+            StringBuilder lum = new StringBuilder();
+            int dark = 0;
+            for (int i = 0; i < 4; i++) {
+                int v = box[i] == null ? -1 : brightness(box[i][0], box[i][1], box[i][2], box[i][3]);
+                if (v < WHEEL_MIN_LUMA) dark++;
+                lum.append(i == 0 ? "" : ", ").append(v);
+            }
+            Store.put(this, "verifica.vistaRuote", dark == 0 ? "✓ immagine nei 4 riquadri (luminosità " + lum + ")"
+                    : "✗ " + dark + " riquadri scuri (luminosità " + lum + ", soglia " + WHEEL_MIN_LUMA + ")");
+        }
+    }
+
+    /** Ripiego della vista ruote: telecamera sinistra nei due riquadri di sinistra, destra in quelli di destra (proporzioni giuste). */
+    private void drawWheelFallback(float[] wt) {
+        int[][] halves = {{Geometry.FL, Geometry.RL, Cam360Activity.VIEW_LEFT}, {Geometry.FR, Geometry.RR, Cam360Activity.VIEW_RIGHT}};
+        for (int[] h : halves) {
+            float l = Math.min(wt[h[0] * 4], wt[h[1] * 4]), t = Math.min(wt[h[0] * 4 + 1], wt[h[1] * 4 + 1]);
+            float r = Math.max(wt[h[0] * 4 + 2], wt[h[1] * 4 + 2]), b = Math.max(wt[h[0] * 4 + 3], wt[h[1] * 4 + 3]);
+            if (r - l < 4 || b - t < 4) continue;
+            float k = Math.min((r - l) / AvmEngine.VIEW_W, (b - t) / AvmEngine.VIEW_H);
+            int w = Math.round(AvmEngine.VIEW_W * k), hh = Math.round(AvmEngine.VIEW_H * k);
+            int x = Math.round((l + r - w) / 2f), yTop = Math.round((t + b - hh) / 2f);
+            GLES20.glViewport(x, surfH - yTop - hh, w, hh);
+            GLES20.glDisable(GLES20.GL_DEPTH_TEST);
+            GLES20.glEnable(GLES20.GL_BLEND);
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+            engine.draw(h[2] + (corrected ? 4 : 0));
         }
     }
 

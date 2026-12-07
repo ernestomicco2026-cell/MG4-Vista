@@ -20,6 +20,11 @@
     <string name="st_rcta" formatted="false">Vehículo acercándose</string>
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Comprueba siempre el entorno del coche</string>
+    <string name="w_fallback" formatted="false">Vista de ruedas no disponible: cámaras laterales completas</string>
+    <string name="i_view" formatted="false">Vista</string>
+    <string name="i_nearest" formatted="false">Obstáculo más cercano</string>
+    <string name="s_tires" formatted="false">Presión de los neumáticos</string>
+    <string name="s_tires_sub" formatted="false">Valores en bar junto a las ruedas en la vista superior</string>
     <string name="s_title" formatted="false">Ajustes de MG4 Vista</string>
     <string name="s_language" formatted="false">Idioma</string>
     <string name="s_auto" formatted="false">Automático</string>

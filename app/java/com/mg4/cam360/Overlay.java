@@ -75,6 +75,10 @@ final class Overlay extends View {
     volatile boolean camBars = true, steerInvert;
     /** 0.0.1: auto con la sola retrocamera (niente vista dall'alto, viste laterali, ruote). */
     volatile boolean rearOnly;
+    /** 0.0.3: vista ruote di ripiego (copia non riuscita): telecamere laterali intere al posto dei riquadri. */
+    volatile boolean wheelFallback;
+    /** 0.0.3: pressione delle gomme accanto alle ruote nella vista dall'alto (impostazioni, spenta di serie). */
+    volatile boolean tiresOn;
     /** 0.0.1: sentinella disponibile su questa auto (pulsante nella schermata). */
     volatile boolean sentinelOn;
     Listener listener;
@@ -117,13 +121,19 @@ final class Overlay extends View {
 
     // =====================================================================================================
 
+    /** 0.0.3: telecamera mostrata nella scheda di destra ("Dall'alto": quella di marcia). */
+    private int camView() {
+        if (view == Cam360Activity.VIEW_TOP) return gear == CarData.GEAR_REVERSE ? Cam360Activity.VIEW_BACK : Cam360Activity.VIEW_FRONT;
+        return view;
+    }
+
     @Override
     protected void onDraw(Canvas c) {
         if (theme == null || camCard.width() <= 0) return;
         float u = u();
-        boolean top = view == Cam360Activity.VIEW_TOP, wheels = view == Cam360Activity.VIEW_WHEELS;
-        if (!top && !wheels) lastSideView = view;
-        // 0.2.6: schede come il launcher: il fondo copre tutto quello che esce dalle schede (angoli arrotondati compresi)
+        boolean wheels = view == Cam360Activity.VIEW_WHEELS;
+        if (view != Cam360Activity.VIEW_TOP && !wheels) lastSideView = view;
+        // schede come il launcher: il fondo copre tutto quello che esce dalle schede (angoli arrotondati compresi)
         float rad = 28 * u;
         path.reset();
         path.setFillType(Path.FillType.EVEN_ODD);
@@ -139,28 +149,13 @@ final class Overlay extends View {
             hitCar.setEmpty();
             if (linesOn) drawRearGuides(c, u);
             if (sensorsOn && camBars) drawCamBars(c, u);
-            drawCamUi(c, u, false);
-            if (message != null) drawMessage(c, message, u);
-            return;
-        }
-        if (wheels) {
-            drawBird(c, u);
-            drawWheels(c, u);
-        } else if (!top) {
-            drawBird(c, u);
-            if (sensorsOn && camBars) drawCamBars(c, u);
         } else {
-            // scheda piccola come i pannelli del launcher: marce, velocità e distanza
-            p.setColor(theme.panel);
-            c.drawRoundRect(birdCard, rad, rad, p);
-            drawSideCar(c, u);
-            c.save();
-            c.clipRect(camCard);
-            drawZoomCar(c, u);
-            c.restore();
-            drawInfo(c, u, true);
+            drawBird(c, u);
+            if (wheels) drawWheels(c, u);
+            else if (sensorsOn && camBars) drawCamBars(c, u);
         }
-        drawCamUi(c, u, top);
+        drawCamUi(c, u);
+        drawInfoCard(c, u);
         if (message != null) drawMessage(c, message, u);
     }
 
@@ -219,8 +214,9 @@ final class Overlay extends View {
 
     private void drawBird(Canvas c, float u) {
         carInBird(birdCard, carR);
+        fillBlind(c, carR, u);
         hitCar.set(carR.left - carR.width() * 0.4f, carR.top - 20 * u, carR.right + carR.width() * 0.4f, carR.bottom + 20 * u);
-        beam(c, birdCard, carR, view);
+        beam(c, birdCard, carR, camView());
         if (guides != Store.GUIDES_ORIGINAL) {
             c.save();
             c.clipRect(birdCard);
@@ -228,13 +224,84 @@ final class Overlay extends View {
             c.restore();
         }
         if (sensorsOn) sensors(c, carR, Math.max(5 * u, carR.width() * 0.07f));
-        drawCarImage(c, carR);
+        drawCarFit(c, carR);
+        if (tiresOn) drawTires(c, carR, u);
         if (turn == 1 || turn == 2) {
             txt.setTypeface(medium);
             txt.setTextSize(17 * u);
             String s = turn == 1 ? "◀ " + L.s(R.string.st_turn) : L.s(R.string.st_turn) + " ▶";
             glassChip(c, s, birdCard.centerX(), birdCard.bottom - 50 * u, theme.ok, u);
         }
+    }
+
+    // ---- 0.0.3: zona cieca sotto l'auto (il motore la lascia nera): coperta tutta, come fa la 360 originale
+
+    private Bitmap opaqueOf;
+    private final android.graphics.Rect opaque = new android.graphics.Rect();
+
+    /** Parte non trasparente dell'immagine dell'auto (l'immagine originale ha un margine trasparente). */
+    private android.graphics.Rect opaqueRect(Bitmap b) {
+        if (b == opaqueOf) return opaque;
+        opaqueOf = b;
+        opaque.set(0, 0, b.getWidth(), b.getHeight());
+        try {
+            int w = b.getWidth(), h = b.getHeight(), minX = w, minY = h, maxX = -1, maxY = -1;
+            int[] row = new int[w];
+            for (int y = 0; y < h; y++) {
+                b.getPixels(row, 0, w, 0, y, w, 1);
+                for (int x = 0; x < w; x++) {
+                    if ((row[x] >>> 24) > 24) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        maxY = y;
+                    }
+                }
+            }
+            if (maxX > minX && maxY > minY) opaque.set(minX, minY, maxX + 1, maxY + 1);
+        } catch (Throwable ignored) {
+            // immagine non leggibile: si usa tutta (come la 0.0.2)
+        }
+        return opaque;
+    }
+
+    /**
+     * Fondo della zona cieca: ombra morbida nel colore del fondo sotto l'auto (luce del launcher ai bordi, più scura al
+     * centro), un poco più grande del riquadro del motore così non resta nessun bordo nero. Mai nero pieno.
+     */
+    private void fillBlind(Canvas c, RectF box, float u) {
+        if (box.width() <= 0 || box.height() <= 0) return;
+        r.set(box.left - 2 * u, box.top - 2 * u, box.right + 2 * u, box.bottom + 2 * u);
+        int edge = theme.glow, mid = blend(theme.glow, theme.bg, 0.55f);
+        p.setStyle(Paint.Style.FILL);
+        p.setShader(new android.graphics.RadialGradient(r.centerX(), r.centerY(), Math.max(r.width(), r.height()) * 0.62f,
+                mid, edge, android.graphics.Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, 4 * u, 4 * u, p);
+        p.setShader(null);
+    }
+
+    private static int blend(int a, int b, float t) {
+        int ra = (a >> 16) & 0xFF, ga = (a >> 8) & 0xFF, ba = a & 0xFF, rb = (b >> 16) & 0xFF, gb = (b >> 8) & 0xFF, bb = b & 0xFF;
+        return 0xFF000000 | Math.round(ra + (rb - ra) * t) << 16 | Math.round(ga + (gb - ga) * t) << 8 | Math.round(ba + (bb - ba) * t);
+    }
+
+    /**
+     * L'auto sulla zona cieca: la parte visibile dell'immagine prende tutta l'altezza del riquadro del motore (+2%) e si
+     * allarga al massimo del 10% per avvicinarsi alla larghezza; il margine che resta lo copre {@link #fillBlind}.
+     */
+    private void drawCarFit(Canvas c, RectF box) {
+        Bitmap b = car;
+        if (b == null) {
+            drawCarImage(c, box);
+            return;
+        }
+        android.graphics.Rect o = opaqueRect(b);
+        float hh = box.height() * 1.02f, ky = hh / o.height();
+        float natural = o.width() * ky, ww = Math.max(natural, Math.min(box.width() * 1.02f, natural * 1.10f)), kx = ww / o.width();
+        float left = box.centerX() - ww / 2 - o.left * kx, top = box.centerY() - hh / 2 - o.top * ky;
+        tmp.set(left, top, left + b.getWidth() * kx, top + b.getHeight() * ky);
+        p.setShader(null);
+        c.drawBitmap(b, null, tmp, p);
     }
 
     /** Auto: immagine originale (ricolorata) o sagoma disegnata. */
@@ -333,31 +400,6 @@ final class Overlay extends View {
         }
     }
 
-    /** Modalità "Dall'alto": nel pannello l'auto grande con i sensori e la distanza, come Tesla. */
-    private void drawCarPanel(Canvas c, float u) {
-        float h = panel.height() * 0.58f;
-        float w = car != null ? h * car.getWidth() / car.getHeight() : h * 0.46f;
-        float cx = panel.centerX() + (info.width() > 0 ? info.width() / 2f : 0f), cy = panel.centerY() + 4 * u;
-        carR.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
-        hitCar.set(carR.left - w * 0.4f, carR.top - 30 * u, carR.right + w * 0.4f, carR.bottom + 30 * u);
-        glow(c, carR);
-        if (sensorsOn) sensors(c, carR, Math.max(6 * u, w * 0.08f));
-        drawCarImage(c, carR);
-        drawTires(c, carR, u);
-    }
-
-    /** Auto di tre quarti con l'alone del launcher, al centro del pannello "Dall'alto". */
-    private void drawSideCar(Canvas c, float u) {
-        Bitmap b = carSide;
-        if (b == null) return;
-        float w = birdCard.width() * 0.86f, h = w * b.getHeight() / b.getWidth();
-        float cx = birdCard.centerX(), cy = birdCard.top + birdCard.height() * 0.45f;
-        tmp.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
-        RectF g = new RectF(tmp.left, tmp.bottom - h * 0.35f, tmp.right, tmp.bottom + h * 0.15f);
-        glow(c, g);
-        c.drawBitmap(b, null, tmp, p);
-    }
-
     /**
      * Avvisi come la 360 originale, in un riquadro del launcher sotto il selettore: ostacolo vicinissimo (rosso),
      * velocità troppo alta (la 360 si chiude), sensori di parcheggio guasti, telecamera coperta. Uno alla volta, il più
@@ -421,77 +463,8 @@ final class Overlay extends View {
         }
     }
 
-    /** Modalità "Dall'alto": l'auto sopra la vista ingrandita nella scheda grande (stesso centro del motore). */
-    private void drawZoomCar(Canvas c, float u) {
-        carInBird(zoom, carR);
-        RectF box = new RectF(carR);
-        if (guides != Store.GUIDES_ORIGINAL) drawPath(c, FULL, zoom, u);
-        hitCar.set(box.left - box.width() * 0.4f, box.top - 30 * u, box.right + box.width() * 0.4f, box.bottom + 30 * u);
-        if (sensorsOn) sensors(c, box, Math.max(8 * u, box.width() * 0.06f));
-        drawCarImage(c, box);
-        drawTires(c, box, u);
-    }
-
-    /** Marce, velocità e distanza (nella colonna libera del pannello, se c'è; altrimenti sulla scheda). */
-    private void drawInfo(Canvas c, float u, boolean top) {
-        boolean column = top && info.width() > 160 * u;
-        float x = column ? info.left + 28 * u : birdCard.left + 20 * u;
-        float y = column ? info.top + 56 * u : birdCard.top + 44 * u;
-        txt.setTextAlign(Paint.Align.LEFT);
-        String gears = "PRND";
-        int sel = gear == 1 ? 0 : gear == 2 ? 1 : gear == 3 ? 2 : gear == 4 ? 3 : -1;
-        if (!column) {
-            r.set(x - 12 * u, y - 34 * u, x + 260 * u, y + 14 * u);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(theme.overlay);
-            c.drawRoundRect(r, 16 * u, 16 * u, p);
-        }
-        int on = theme.text, off = theme.sub;
-        for (int i = 0; i < 4; i++) {
-            txt.setTypeface(i == sel ? medium : regular);
-            txt.setTextSize((column ? 34 : 26) * u);
-            txt.setColor(i == sel ? on : off);
-            c.drawText(String.valueOf(gears.charAt(i)), x, y, txt);
-            x += (column ? 44 : 34) * u;
-        }
-        if (!Float.isNaN(speed)) {
-            txt.setTypeface(regular);
-            txt.setTextSize((column ? 22 : 18) * u);
-            txt.setColor(off);
-            if (column) c.drawText(Math.round(Math.abs(speed)) + " km/h", info.left + 28 * u, y + 40 * u, txt);
-            else c.drawText(Math.round(Math.abs(speed)) + " km/h", x + 6 * u, y - 2 * u, txt);
-        }
-        // distanza grande (solo nella colonna; nella scheda della telecamera c'è comunque la pillola)
-        if (column && sensorsOn) {
-            int d = relevantDistance();
-            if (d != CarData.NONE && d > 0 && d <= 250) {
-                txt.setTypeface(light);
-                txt.setTextSize(92 * u);
-                txt.setColor(theme.text);
-                String s = String.valueOf(d);
-                float bx = info.left + 28 * u, by = info.bottom - 70 * u;
-                c.drawText(s, bx, by, txt);
-                float w = txt.measureText(s);
-                txt.setTypeface(regular);
-                txt.setTextSize(26 * u);
-                txt.setColor(theme.sub);
-                c.drawText("cm", bx + w + 10 * u, by, txt);
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(distanceColor());
-                c.drawRoundRect(bx, by + 22 * u, bx + 120 * u, by + 30 * u, 4 * u, 4 * u, p);
-            }
-            if (status == 2) {
-                txt.setTypeface(medium);
-                txt.setTextSize(18 * u);
-                txt.setColor(theme.warn);
-                c.drawText(L.s(R.string.st_sensors_fail), info.left + 28 * u, info.bottom - 24 * u, txt);
-            }
-        }
-        txt.setTextAlign(Paint.Align.CENTER);
-    }
-
     private int relevantDistance() {
-        int v = view == Cam360Activity.VIEW_TOP ? lastSideView : view;
+        int v = camView();
         if (v == Cam360Activity.VIEW_FRONT) return frontDist;
         if (v == Cam360Activity.VIEW_BACK) return rearDist;
         int a = frontDist, b = rearDist;
@@ -508,7 +481,7 @@ final class Overlay extends View {
     }
 
     private boolean anyStop() {
-        int v = view == Cam360Activity.VIEW_TOP ? lastSideView : view;
+        int v = camView();
         int[][] all = v == Cam360Activity.VIEW_FRONT ? new int[][]{front} : v == Cam360Activity.VIEW_BACK ? new int[][]{rear}
                 : new int[][]{front, rear};
         for (int[] a : all) for (int x : a) if (x == 1) return true;
@@ -617,6 +590,13 @@ final class Overlay extends View {
         p.setStyle(Paint.Style.FILL);
         p.setColor(theme.panel);
         c.drawPath(path, p);
+        if (wheelFallback) {
+            // niente auto né linee: sopra le telecamere laterali intere non sarebbero in scala; scritta piccola in alto
+            txt.setTypeface(medium);
+            txt.setTextSize(15 * u);
+            glassChip(c, L.s(R.string.w_fallback), camCard.centerX(), wheelTile[Geometry.FL].top + 24 * u, theme.sub, u);
+            return;
+        }
         Geometry.carPx(carBox, carPx);
         boolean rev = gear == CarData.GEAR_REVERSE;
         float k = Geometry.curvature(angle, steerInvert);
@@ -630,7 +610,9 @@ final class Overlay extends View {
             c.clipRect(t);
             // auto
             tmp.set(sx(area, t, carPx.left), sy(area, t, carPx.top), sx(area, t, carPx.right), sy(area, t, carPx.bottom));
-            drawCarImage(c, new RectF(tmp));
+            RectF carT = new RectF(tmp);
+            fillBlind(c, carT, u);
+            drawCarFit(c, carT);
             // la gomma (nella vista dall'alto la copre la carrozzeria): dove sta davvero
             float wy = frontW ? Geometry.WHEELBASE : 0f;
             float gx0 = side * (Geometry.TRACK / 2 - Geometry.TIRE_HALF), gx1 = side * (Geometry.TRACK / 2 + Geometry.TIRE_HALF);
@@ -679,6 +661,7 @@ final class Overlay extends View {
             // nome della ruota
             txt.setTypeface(medium);
             txt.setTextSize(15 * u);
+            // 0.0.3: l'avviso in basso ora sta nella scheda dei dati, quindi il nome resta in fondo al riquadro
             glassChip(c, L.s(WHEEL_TEXT[i]), left ? t.left + 90 * u : t.right - 90 * u, t.bottom - 26 * u, theme.text, u);
         }
     }
@@ -754,7 +737,8 @@ final class Overlay extends View {
     }
 
     private void drawCamBars(Canvas c, float u) {
-        int[] lv = view == Cam360Activity.VIEW_BACK ? rear : view == Cam360Activity.VIEW_FRONT ? front : null;
+        int cv = camView();
+        int[] lv = cv == Cam360Activity.VIEW_BACK ? rear : cv == Cam360Activity.VIEW_FRONT ? front : null;
         if (lv == null || camImage.width() <= 0) return;
         float ih = camImage.height(), bottom = camImage.bottom, cx = camImage.centerX();
         c.save();
@@ -792,49 +776,18 @@ final class Overlay extends View {
 
     // ---- scheda della telecamera
 
-    private void drawCamUi(Canvas c, float u, boolean top) {
+    /**
+     * 0.0.3: sopra la telecamera restano solo le cose che riguardano l'immagine: avvisi, linee guida (posteriore),
+     * veicolo in arrivo, sentinella. Visuali, chiudi, impostazioni e distanza stanno nella scheda dei dati.
+     */
+    private void drawCamUi(Canvas c, float u) {
         float pad = 22 * u, bh = 60 * u;
-        // selettore
-        txt.setTypeface(medium);
-        txt.setTextSize(19 * u);
-        float seg = 0;
-        // 0.0.1: con la sola retrocamera il selettore ha solo "Posteriore"
-        int first = rearOnly ? 3 : 0, last = rearOnly ? 3 : SEG_TEXT.length - 1, count = last - first + 1;
-        for (int i = first; i <= last; i++) seg = Math.max(seg, txt.measureText(L.s(SEG_TEXT[i])) + 44 * u);
-        float tw = seg * count + 12 * u;
-        float maxW = ua.width() - 2 * (pad + 2 * bh + 32 * u);
-        if (tw > maxW) {
-            seg = (maxW - 12 * u) / count;
-            tw = maxW;
-        }
-        float sx = ua.centerX() - tw / 2, sy = ua.top + pad;
-        r.set(sx, sy, sx + tw, sy + bh);
-        glass(c, r, 16 * u);
-        for (int i = 0; i < SEG_TEXT.length; i++) {
-            if (i < first || i > last) {
-                hitSeg[i].setEmpty();
-                continue;
-            }
-            float x0 = sx + 6 * u + (i - first) * seg;
-            hitSeg[i].set(x0, sy, x0 + seg, sy + bh);
-            boolean sel = SEG_VIEW[i] == view;
-            if (sel) {
-                r.set(x0, sy + 6 * u, x0 + seg, sy + bh - 6 * u);
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(theme.text);
-                c.drawRoundRect(r, 12 * u, 12 * u, p);
-            }
-            txt.setColor(sel ? theme.panel : theme.sub);
-            c.drawText(L.s(SEG_TEXT[i]), x0 + seg / 2, sy + bh / 2 + 7 * u, txt);
-        }
-        // chiudi e impostazioni
-        roundButton(c, ua.left + pad, sy, bh, "✕", hitClose, u);
-        roundButton(c, ua.right - pad - bh, sy, bh, "⚙", hitSettings, u);
+        int cv = camView();
         // 0.0.1: sentinella (solo se l'auto ha tutto quello che serve)
-        if (sentinelOn) roundButton(c, ua.right - pad - 2 * bh - 14 * u, sy, bh, "◉", hitSentinel, u);
+        if (sentinelOn && view != Cam360Activity.VIEW_WHEELS) roundButton(c, ua.right - pad - bh, ua.top + pad, bh, "◉", hitSentinel, u);
         else hitSentinel.setEmpty();
         // linee guida (solo per la posteriore)
-        if (view == Cam360Activity.VIEW_BACK) {
+        if (cv == Cam360Activity.VIEW_BACK) {
             txt.setTypeface(medium);
             txt.setTextSize(18 * u);
             String s = L.s(R.string.b_lines) + (linesLabel.isEmpty() ? "" : " · " + linesLabel);
@@ -848,34 +801,163 @@ final class Overlay extends View {
             txt.setColor(theme.text);
             c.drawText(s, r.centerX() + 10 * u, r.centerY() + 6 * u, txt);
         } else hitLines.setEmpty();
-        drawBanner(c, u, sy + bh + 14 * u);
-        // avviso discreto
-        txt.setTextAlign(Paint.Align.LEFT);
-        txt.setTypeface(regular);
-        txt.setTextSize(15 * u);
-        txt.setColor(0xCCFFFFFF);
-        c.drawText(L.s(R.string.st_check), ua.left + 30 * u, ua.bottom - 30 * u, txt);
-        txt.setTextAlign(Paint.Align.CENTER);
-        if (!sensorsOn) return;
-        // distanza in pillola
-        int d = relevantDistance();
-        boolean stop = anyStop();
-        if ((d != CarData.NONE && d > 0 && d <= 150) || stop) {
-            String s = stop && (d == CarData.NONE || d < 30) ? L.s(R.string.st_stop) : d + " cm";
-            txt.setTypeface(medium);
-            txt.setTextSize(38 * u);
-            float w = txt.measureText(s) + 48 * u, h = 70 * u;
-            r.set(ua.centerX() - w / 2, ua.bottom - pad - h - 40 * u, ua.centerX() + w / 2, ua.bottom - pad - 40 * u);
-            glass(c, r, 18 * u);
-            txt.setColor(stop ? theme.stop : distanceColor());
-            c.drawText(s, r.centerX(), r.centerY() + 13 * u, txt);
-        }
+        drawBanner(c, u, ua.top + pad);
         // veicolo in arrivo (retro)
-        if (view == Cam360Activity.VIEW_BACK) {
+        if (sensorsOn && cv == Cam360Activity.VIEW_BACK) {
+            txt.setTypeface(medium);
             txt.setTextSize(17 * u);
             if (rctaL > 0 && rctaL != CarData.NONE) rcta(c, true, u);
             if (rctaR > 0 && rctaR != CarData.NONE) rcta(c, false, u);
         }
+    }
+
+    // ---- scheda dei dati (0.0.3): marcia, velocità, chiudi, impostazioni, visuali, distanza, avviso
+
+    private void drawInfoCard(Canvas c, float u) {
+        if (info.width() <= 0) return;
+        float rad = 28 * u, pad = 24 * u;
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(theme.panel);
+        c.drawRoundRect(info, rad, rad, p);
+        float x = info.left + pad, y = info.top + pad;
+        // marce e velocità
+        txt.setTextAlign(Paint.Align.LEFT);
+        String gears = "PRND";
+        int sel = gear == 1 ? 0 : gear == 2 ? 1 : gear == 3 ? 2 : gear == 4 ? 3 : -1;
+        float gx = x;
+        for (int i = 0; i < 4; i++) {
+            txt.setTypeface(i == sel ? medium : regular);
+            txt.setTextSize(34 * u);
+            txt.setColor(i == sel ? theme.text : theme.sub);
+            c.drawText(String.valueOf(gears.charAt(i)), gx, y + 32 * u, txt);
+            gx += 40 * u;
+        }
+        if (!Float.isNaN(speed)) {
+            txt.setTypeface(regular);
+            txt.setTextSize(18 * u);
+            txt.setColor(theme.sub);
+            c.drawText(Math.round(Math.abs(speed)) + " km/h", x, y + 60 * u, txt);
+        }
+        txt.setTextAlign(Paint.Align.CENTER);
+        // chiudi e impostazioni
+        float bs = 52 * u;
+        roundButton(c, info.right - pad - bs, y, bs, "✕", hitClose, u);
+        roundButton(c, info.right - pad - 2 * bs - 8 * u, y, bs, "⚙", hitSettings, u);
+        // visuali (con la sola retrocamera non servono: ce n'è una)
+        float gridBottom = y + 70 * u;
+        if (!rearOnly) {
+            txt.setTextAlign(Paint.Align.LEFT);
+            txt.setTypeface(medium);
+            txt.setTextSize(13 * u);
+            txt.setColor(theme.sub);
+            c.drawText(L.s(R.string.i_view).toUpperCase(java.util.Locale.ROOT), x, y + 100 * u, txt);
+            txt.setTextAlign(Paint.Align.CENTER);
+            float gtop = y + 114 * u, g = 8 * u, bw = (info.width() - 2 * pad - 2 * g) / 3f, bht = 84 * u;
+            for (int i = 0; i < SEG_VIEW.length; i++) {
+                float l = x + (i % 3) * (bw + g), t = gtop + (i / 3) * (bht + g);
+                r.set(l, t, l + bw, t + bht);
+                hitSeg[i].set(r);
+                boolean on = SEG_VIEW[i] == view;
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(on ? theme.text : theme.chip);
+                c.drawRoundRect(r, 18 * u, 18 * u, p);
+                int col = on ? theme.panel : theme.text;
+                viewIcon(c, SEG_VIEW[i], r.centerX(), t + 32 * u, 13 * u, col, u);
+                txt.setTypeface(medium);
+                txt.setTextSize(14 * u);
+                txt.setColor(col);
+                c.drawText(L.s(SEG_TEXT[i]), r.centerX(), t + 68 * u, txt);
+            }
+            gridBottom = gtop + 2 * bht + g;
+        } else for (RectF hs : hitSeg) hs.setEmpty();
+        // avviso discreto in fondo
+        txt.setTextAlign(Paint.Align.LEFT);
+        txt.setTypeface(regular);
+        txt.setTextSize(14 * u);
+        txt.setColor(theme.sub);
+        float by = info.bottom - pad;
+        String chk = L.s(R.string.st_check);
+        while (txt.measureText(chk) > info.width() - 2 * pad && txt.getTextSize() > 10 * u) txt.setTextSize(txt.getTextSize() - u);
+        c.drawText(chk, x, by, txt);
+        // distanza dall'ostacolo più vicino (dalla parte della telecamera mostrata)
+        if (sensorsOn) {
+            int d = relevantDistance();
+            boolean stop = anyStop();
+            float ny = by - 40 * u;
+            if (status == 2) {
+                txt.setTypeface(medium);
+                txt.setTextSize(18 * u);
+                txt.setColor(theme.warn);
+                c.drawText(L.s(R.string.st_sensors_fail), x, ny, txt);
+            } else if ((d != CarData.NONE && d > 0 && d <= 250) || stop) {
+                boolean big = stop && (d == CarData.NONE || d < 30);
+                String sv = big ? L.s(R.string.st_stop) : String.valueOf(d);
+                float numY = ny - 18 * u;
+                if (numY - 80 * u > gridBottom) {
+                    txt.setTypeface(medium);
+                    txt.setTextSize(15 * u);
+                    txt.setColor(theme.sub);
+                    c.drawText(L.s(R.string.i_nearest), x, numY - 92 * u, txt);
+                    txt.setTypeface(light);
+                    txt.setTextSize(big ? 64 * u : 88 * u);
+                    txt.setColor(big ? theme.stop : theme.text);
+                    c.drawText(sv, x, numY, txt);
+                    if (!big) {
+                        float w = txt.measureText(sv);
+                        txt.setTypeface(regular);
+                        txt.setTextSize(26 * u);
+                        txt.setColor(theme.sub);
+                        c.drawText("cm", x + w + 10 * u, numY, txt);
+                    }
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(theme.track);
+                    float bl = x, br = info.right - pad;
+                    c.drawRoundRect(bl, numY + 14 * u, br, numY + 22 * u, 4 * u, 4 * u, p);
+                    float f = big ? 1f : Math.max(0.08f, 1f - Math.min(250, d) / 250f);
+                    p.setColor(stop ? theme.stop : distanceColor());
+                    c.drawRoundRect(bl, numY + 14 * u, bl + (br - bl) * f, numY + 22 * u, 4 * u, 4 * u, p);
+                }
+            }
+        }
+        txt.setTextAlign(Paint.Align.CENTER);
+    }
+
+    /** Icone delle visuali a tratto (come quelle del launcher), centrate in (cx, cy), mezzo lato s. */
+    private void viewIcon(Canvas c, int v, float cx, float cy, float s, int color, float u) {
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1.5f, 2.2f * u));
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setColor(color);
+        path.reset();
+        if (v == Cam360Activity.VIEW_TOP) {
+            r.set(cx - s * 0.6f, cy - s, cx + s * 0.6f, cy + s);
+            c.drawRoundRect(r, s * 0.35f, s * 0.35f, p);
+            c.drawLine(cx - s * 0.35f, cy - s * 0.35f, cx + s * 0.35f, cy - s * 0.35f, p);
+            c.drawLine(cx - s * 0.35f, cy + s * 0.4f, cx + s * 0.35f, cy + s * 0.4f, p);
+        } else if (v == Cam360Activity.VIEW_WHEELS) {
+            float o = s * 0.55f, rr = s * 0.32f;
+            c.drawCircle(cx - o, cy - o, rr, p);
+            c.drawCircle(cx + o, cy - o, rr, p);
+            c.drawCircle(cx - o, cy + o, rr, p);
+            c.drawCircle(cx + o, cy + o, rr, p);
+        } else {
+            // freccia nella direzione della telecamera
+            float dx = 0, dy = -1;
+            if (v == Cam360Activity.VIEW_BACK) dy = 1;
+            else if (v == Cam360Activity.VIEW_LEFT) { dx = -1; dy = 0; }
+            else if (v == Cam360Activity.VIEW_RIGHT) { dx = 1; dy = 0; }
+            float tx = cx + dx * s, ty = cy + dy * s;           // punta
+            float bx = cx + dx * s * 0.1f, by = cy + dy * s * 0.1f; // base del triangolo
+            float px = -dy * s * 0.7f, py = dx * s * 0.7f;       // perpendicolare
+            path.moveTo(tx, ty);
+            path.lineTo(bx + px, by + py);
+            path.lineTo(bx - px, by - py);
+            path.close();
+            c.drawPath(path, p);
+            c.drawLine(bx, by, cx - dx * s, cy - dy * s, p);
+        }
+        p.setStyle(Paint.Style.FILL);
     }
 
     private void rcta(Canvas c, boolean left, float u) {

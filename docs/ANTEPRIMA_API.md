@@ -5,12 +5,18 @@ MG4, riquadro dell'auto quando si mette la freccia). Solo sulle auto con la 360�
 
 API scritta da zero per MG4 Vista: nomi, transazioni, codici e numeri sono suoi. Non deriva da altre app.
 
+> **Contratto unico (verificato sul codice di `Anteprima.java`, 0.0.3).** L'interface token è
+> **`com.mg4.vista.anteprima`**. `com.mg4.cam360.Anteprima` è solo il nome della classe del servizio (serve per il
+> bind esplicito), **non** il token. Un vecchio documento della «MG4 Vista 360 0.4.0», strada mai pubblicata, usava
+> `com.mg4.cam360.Anteprima` come token, con transazioni AVVIA/FERMA/LATO/DIMENSIONI: non vale e nessun APK lo
+> implementa. Con quel token il servizio risponde con `SecurityException` (enforceInterface).
+
 ## Collegamento
 
 | Cosa | Valore |
 |---|---|
 | Pacchetto | `com.mg4.cam360` |
-| Servizio | `com.mg4.cam360.Anteprima` (bind esplicito; c'è anche l'azione `com.mg4.cam360.ANTEPRIMA`) |
+| Servizio | `com.mg4.cam360.Anteprima`: nome della classe per il bind esplicito, non il token (c'è anche l'azione `com.mg4.cam360.ANTEPRIMA`) |
 | Permesso | `com.mg4.cam360.permission.ANTEPRIMA`, `protectionLevel="signature"`: il client deve avere la stessa firma platform e dichiarare `<uses-permission>` |
 | Descrittore dell'interfaccia | `com.mg4.vista.anteprima` (prima scrittura di ogni parcel: `writeInterfaceToken`) |
 | Versione dell'API | `1` |

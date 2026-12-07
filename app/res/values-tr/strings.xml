@@ -20,6 +20,11 @@
     <string name="st_rcta" formatted="false">Araç yaklaşıyor</string>
     <string name="st_stop" formatted="false">DUR</string>
     <string name="st_check" formatted="false">Aracın çevresini her zaman kontrol et</string>
+    <string name="w_fallback" formatted="false">Tekerlek görünümü yok: yan kameralar tam</string>
+    <string name="i_view" formatted="false">Görünüm</string>
+    <string name="i_nearest" formatted="false">En yakın engel</string>
+    <string name="s_tires" formatted="false">Lastik basıncı</string>
+    <string name="s_tires_sub" formatted="false">Üstten görünümde tekerleklerin yanında bar değerleri</string>
     <string name="s_title" formatted="false">MG4 Vista ayarları</string>
     <string name="s_language" formatted="false">Dil</string>
     <string name="s_auto" formatted="false">Otomatik</string>

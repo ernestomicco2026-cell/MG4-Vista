@@ -12,6 +12,11 @@ import java.nio.FloatBuffer;
  * Qui il motore disegna come sempre, a schermo pieno e senza ritagli; dallo schermo si copia il pezzo che serve in una
  * texture (glCopyTexSubImage2D), e dopo aver pulito si rimette la texture nel riquadro con un disegno semplice.
  * Tutto sul thread OpenGL.
+ * <p>
+ * 0.0.3: la copia in sé funzionava. L'errore 1280 (GL_INVALID_ENUM) dei log 0.0.2 era vecchio: lo lasciavano le chiamate
+ * glEnable(GL_LINE_SMOOTH) e glHint(GL_LINE_SMOOTH_HINT) fatte prima del disegno del motore, che in OpenGL ES 2 non
+ * esistono. glGetError restituisce il primo errore in coda, quindi la copia sembrava fallita e i riquadri restavano neri.
+ * Ora la coda si svuota prima della copia e si guarda solo l'errore della copia.
  */
 final class TileBlit {
     private static final String VS = "attribute vec2 p; attribute vec2 t; varying vec2 v;"
@@ -23,6 +28,8 @@ final class TileBlit {
     private int prog, aP, aT, uS;
     private final FloatBuffer quad = ByteBuffer.allocateDirect(16 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
     String error = "";
+    /** Primo errore GL trovato in coda prima della copia (lasciato da altre chiamate), 0 se nessuno: solo per il log. */
+    int staleError;
 
     /** Da chiamare quando la superficie OpenGL viene (ri)creata: i vecchi oggetti non valgono più. */
     void reset() {
@@ -71,6 +78,10 @@ final class TileBlit {
      */
     boolean copy(int i, int x, int y, int w, int h) {
         if (!ready()) return false;
+        // errori lasciati da chiamate precedenti (non riguardano la copia): si tolgono dalla coda, al massimo 16
+        for (int k = 0, e0; k < 16 && (e0 = GLES20.glGetError()) != GLES20.GL_NO_ERROR; k++) {
+            if (staleError == 0) staleError = e0;
+        }
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[i]);
         if (tw[i] != w || th[i] != h) {

@@ -20,6 +20,11 @@
     <string name="st_rcta" formatted="false">Nadjeżdża pojazd</string>
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Zawsze sprawdzaj otoczenie auta</string>
+    <string name="w_fallback" formatted="false">Widok kół niedostępny: całe kamery boczne</string>
+    <string name="i_view" formatted="false">Widok</string>
+    <string name="i_nearest" formatted="false">Najbliższa przeszkoda</string>
+    <string name="s_tires" formatted="false">Ciśnienie w oponach</string>
+    <string name="s_tires_sub" formatted="false">Wartości w barach obok kół w widoku z góry</string>
     <string name="s_title" formatted="false">Ustawienia MG4 Vista</string>
     <string name="s_language" formatted="false">Język</string>
     <string name="s_auto" formatted="false">Automatycznie</string>

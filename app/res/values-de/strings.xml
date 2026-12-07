@@ -20,6 +20,11 @@
     <string name="st_rcta" formatted="false">Fahrzeug nähert sich</string>
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Achte immer auf die Umgebung des Autos</string>
+    <string name="w_fallback" formatted="false">Radansicht nicht verfügbar: ganze Seitenkameras</string>
+    <string name="i_view" formatted="false">Ansicht</string>
+    <string name="i_nearest" formatted="false">Nächstes Hindernis</string>
+    <string name="s_tires" formatted="false">Reifendruck</string>
+    <string name="s_tires_sub" formatted="false">Werte in bar neben den Rädern in der Draufsicht</string>
     <string name="s_title" formatted="false">MG4-Vista-Einstellungen</string>
     <string name="s_language" formatted="false">Sprache</string>
     <string name="s_auto" formatted="false">Automatisch</string>

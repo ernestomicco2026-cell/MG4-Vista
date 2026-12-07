@@ -188,6 +188,15 @@ final class Store {
         sp(c).edit().putBoolean("barreTelecamera", v).apply();
     }
 
+    /** 0.0.3: pressione delle gomme nella vista dall'alto (spenta di serie). */
+    static boolean showTires(Context c) {
+        return sp(c).getBoolean("pressioneGomme", false);
+    }
+
+    static void setShowTires(Context c, boolean v) {
+        sp(c).edit().putBoolean("pressioneGomme", v).apply();
+    }
+
     /** Ingrandimento della vista ruote: 0 largo, 1 medio, 2 vicino. */
     static int wheelZoom(Context c) {
         return sp(c).getInt("zoomRuote", 1);
