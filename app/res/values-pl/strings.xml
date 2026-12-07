@@ -21,6 +21,12 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Zawsze sprawdzaj otoczenie auta</string>
     <string name="w_fallback" formatted="false">Widok kół niedostępny: całe kamery boczne</string>
+    <string name="rl_title" formatted="false">Oryginalna kamera wyłączona</string>
+    <string name="rl_body" formatted="false">Oryginalna kamera została wyłączona przez usuniętą aplikację. Włączyć ją ponownie?</string>
+    <string name="rl_yes" formatted="false">Włącz</string>
+    <string name="rl_later" formatted="false">Nie teraz</string>
+    <string name="rl_done" formatted="false">Gotowe: oryginalna kamera znów działa.</string>
+    <string name="rl_fail" formatted="false">Nie udało się jej włączyć. Zapytam jutro ponownie; jeśli to się powtórzy, napisz w grupie.</string>
     <string name="i_view" formatted="false">Widok</string>
     <string name="i_nearest" formatted="false">Najbliższa przeszkoda</string>
     <string name="s_tires" formatted="false">Ciśnienie w oponach</string>

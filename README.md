@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4-Vista-0.0.3.apk"><img alt="Scarica / Download 0.0.3 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.3%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
+<a href="releases/MG4-Vista-0.0.4.apk"><img alt="Scarica / Download 0.0.4 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.4%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -91,8 +91,8 @@ permette una di queste cose, la sentinella non compare.
 
 ### Installazione
 
-Scarica `MG4-Vista-0.0.3.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
-con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.3.apk`). Si installa sopra le versioni di prova
+Scarica `MG4-Vista-0.0.4.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
+con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.4.apk`). Si installa sopra le versioni di prova
 «MG4 360» già in auto, senza disinstallarle.
 
 ### Aggiornamenti
@@ -107,6 +107,10 @@ MG4 Vista non blocca mai la telecamera dell'auto. Per aprirsi in retromarcia al 
 dell'app originale, e solo mentre è accesa e funziona: lo rimette a posto a ogni spegnimento, a ogni errore, prima
 di un aggiornamento e prima della disinstallazione. Per toglierla usa **Impostazioni → Sistema → Disinstalla
 MG4 Vista**: prima la telecamera originale torna com'era, poi Android chiede la conferma.
+
+Se un'altra app 360 (per esempio MG4 Camera Mod) ha spento la telecamera originale, MG4 Vista non la tocca finché
+quell'app è installata. Se l'app viene tolta e lascia l'originale spenta, MG4 Vista chiede se riaccenderla e lo fa
+solo se rispondi «Riaccendi».
 
 ### Segnalare un problema
 
@@ -124,6 +128,16 @@ già un aiuto. Grazie!
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.0.4 (ALPHA)
+
+- Con un'altra app 360 installata la verifica non segna più un errore quando la telecamera originale è spenta da
+  quell'app: lo dice e basta. Nel test una sola riga dice chi si apre davvero in retromarcia.
+- Se un'app 360 tolta lascia spenta la telecamera originale, MG4 Vista chiede «La riaccendo?» e la riaccende solo con
+  l'ok; «Non ora» la richiede al massimo una volta al giorno.
+- Tolto l'errore grafico che compariva a ogni apertura della vista Ruote.
+- Aggiornamenti dall'app: lo scaricamento riprende da dove si era fermato dopo una caduta di rete e si ferma se la
+  rete passa ai dati, per chiedere prima.
 
 #### 0.0.3 (ALPHA)
 
@@ -196,8 +210,8 @@ on. If the car does not allow one of these things, the sentry does not show up.
 
 ### Installation
 
-Download `MG4-Vista-0.0.3.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
-the car's file manager, or `adb install -r MG4-Vista-0.0.3.apk`). It installs over the “MG4 360” test versions already
+Download `MG4-Vista-0.0.4.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
+the car's file manager, or `adb install -r MG4-Vista-0.0.4.apk`). It installs over the “MG4 360” test versions already
 in the car, without uninstalling them.
 
 ### Updates
@@ -213,6 +227,10 @@ app, and only while it is running and working: it puts it back at every switch-o
 before uninstalling. To remove it use **Settings → System → Uninstall MG4 Vista**: first the original camera goes back
 as it was, then Android asks for confirmation.
 
+If another 360 app (for example MG4 Camera Mod) has switched off the original camera, MG4 Vista leaves it alone while
+that app is installed. If the app is removed and leaves the original switched off, MG4 Vista asks whether to switch it
+back on, and does so only if you answer “Switch on”.
+
 ### Reporting a problem
 
 In Settings → System → Tests and diagnostics, **Send diagnostics** sends MG4 Vista's log anonymously. The log contains
@@ -226,6 +244,16 @@ amount**: even **€2** helps to keep testing new versions in the car. A star or
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.0.4 (ALPHA)
+
+- With another 360 app installed, the check no longer reports an error when that app has switched off the original
+  camera: it just says so. In the test a single line says what really opens in reverse.
+- If a removed 360 app leaves the original camera switched off, MG4 Vista asks “Shall I switch it back on?” and does it
+  only with your OK; “Not now” asks again at most once a day.
+- Removed the graphics error that showed up every time the Wheels view opened.
+- In-app updates: the download resumes where it stopped after a network drop, and stops if the network switches to
+  mobile data, to ask first.
 
 #### 0.0.3 (ALPHA)
 

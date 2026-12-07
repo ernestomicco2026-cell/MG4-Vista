@@ -188,6 +188,24 @@ final class Store {
         sp(c).edit().putBoolean("barreTelecamera", v).apply();
     }
 
+    /** 0.0.4: riaccensione dell'originale: ultimo «Non ora» (0 = nessuno). */
+    static long relightLaterAt(Context c) {
+        return sp(c).getLong("riaccNonOra", 0);
+    }
+
+    static void setRelightLater(Context c, long t) {
+        sp(c).edit().putLong("riaccNonOra", t).apply();
+    }
+
+    /** 0.0.4: ultima proposta o esito della riaccensione, con data. */
+    static void setRelight(Context c, long t, String what) {
+        sp(c).edit().putString("riaccUltima", Riaccensione.when(t) + " " + what).apply();
+    }
+
+    static String relightLast(Context c) {
+        return sp(c).getString("riaccUltima", "");
+    }
+
     /** 0.0.3: pressione delle gomme nella vista dall'alto (spenta di serie). */
     static boolean showTires(Context c) {
         return sp(c).getBoolean("pressioneGomme", false);
@@ -444,8 +462,7 @@ final class Store {
         sb.append("360 originale: ").append(Original.describe(c)).append('\n');
         sb.append("retrocamera originale: ").append(Original.describeEvs(c)).append('\n');
         sb.append("stato originale: ").append(Original.status(c)).append('\n');
-        sb.append("convivenza: ").append(Convivenza.describe(c)).append('\n');
-        sb.append("retromarcia a MG4 Vista: ").append(takeover(c)).append('\n');
+        sb.append("retromarcia apre: ").append(Convivenza.reverseOpens(c)).append('\n');
         sb.append("motore: ").append(engineBlocked(c) ? "BLOCCATO (" + engineError(c) + ")" : "ok")
                 .append(", ultimo avvio riuscito: ").append(engineOk(c)).append('\n');
         sb.append("colore auto: ").append(carColor(c)).append(" (codice ").append(CarLook.colorCode()).append(")\n");

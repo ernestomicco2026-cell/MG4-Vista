@@ -21,6 +21,12 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Vérifie toujours les abords de la voiture</string>
     <string name="w_fallback" formatted="false">Vue des roues indisponible : caméras latérales entières</string>
+    <string name="rl_title" formatted="false">Caméra d\'origine éteinte</string>
+    <string name="rl_body" formatted="false">La caméra d\'origine est restée éteinte par une app qui a été supprimée. Je la rallume ?</string>
+    <string name="rl_yes" formatted="false">Rallumer</string>
+    <string name="rl_later" formatted="false">Pas maintenant</string>
+    <string name="rl_done" formatted="false">C\'est fait : la caméra d\'origine est de nouveau active.</string>
+    <string name="rl_fail" formatted="false">Je n\'ai pas réussi à la rallumer. Je te le redemanderai demain ; si cela se reproduit, écris dans le groupe.</string>
     <string name="i_view" formatted="false">Vue</string>
     <string name="i_nearest" formatted="false">Obstacle le plus proche</string>
     <string name="s_tires" formatted="false">Pression des pneus</string>

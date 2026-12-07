@@ -121,6 +121,16 @@
             android:configChanges="uiMode|orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|locale|layoutDirection|density|fontScale"
             android:exported="false" />
 
+        <!-- 0.0.4: proposta di riaccendere l'originale rimasta spenta da un'app tolta -->
+        <activity
+            android:name=".RiaccendiActivity"
+            android:theme="@style/Riaccendi"
+            android:taskAffinity="com.mg4.cam360.riaccendi"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|locale|layoutDirection|density|fontScale"
+            android:exported="false" />
+
         <!-- 0.0.1: MG4 Collaudo chiede l'invio del log senza tocchi -->
         <receiver
             android:name=".LogReceiver"

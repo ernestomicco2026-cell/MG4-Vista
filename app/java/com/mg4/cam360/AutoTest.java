@@ -62,9 +62,7 @@ final class AutoTest {
         r.append("360 originale: ").append(Original.describe(c)).append('\n');
         r.append("dotazione: ").append(Dotazione.describe(c)).append('\n');
         r.append("stato originale: ").append(Original.status(c)).append(" · presa di MG4 Vista: ").append(Original.leaseHeld(c)).append('\n');
-        r.append("convivenza: ").append(Convivenza.describe(c)).append('\n');
-        r.append("retromarcia a MG4 Vista: ").append(Store.takeover(c)).append(", motore bloccato: ").append(Store.engineBlocked(c)).append(' ')
-                .append(Store.engineError(c)).append('\n');
+        r.append("retromarcia apre: ").append(Convivenza.reverseOpens(c)).append('\n');
 
         // ---- 1. configurazione di fabbrica e immagine dell'auto
         for (int i = 0; i < 30 && !car.ready(); i++) sleep(200);
@@ -239,8 +237,8 @@ final class AutoTest {
     /**
      * 0.0.3: prova della vista "Ruote" con la stessa strada della schermata: vista dall'alto disegnata dal motore,
      * copia dei quattro pezzi intorno alle ruote in texture (TileBlit), schermo pulito, texture rimesse e luminosità
-     * misurata. Prima della copia si fanno le stesse chiamate della schermata (GL_LINE_SMOOTH), che in ES 2 lasciano
-     * l'errore 1280 in coda: così si prova anche che non blocca più la copia. Scrive verifica.vistaRuote.
+     * misurata. 0.0.4: tolta la chiamata GL_LINE_SMOOTH (la schermata non la fa più): se in coda c'è ancora un errore
+     * vecchio lo lascia il motore, e la riga lo dice. Scrive verifica.vistaRuote.
      */
     private static String wheelTiles(Context c, AvmEngine engine, float[] box) {
         try {
@@ -258,7 +256,6 @@ final class AutoTest {
             for (int i = 0; i < 4; i++) {
                 GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
                 GLES20.glViewport(0, 0, tw, th);
-                GLES20.glEnable(0x0B20);   // GL_LINE_SMOOTH: come la schermata (in ES 2 dà l'errore 1280)
                 engine.draw(512);
                 int x = Math.max(0, Math.round(at[i][0])), y = Math.max(0, Math.round(th - at[i][1] - s));
                 gl[i] = new int[]{x, y, s, s};

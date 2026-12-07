@@ -21,6 +21,12 @@
     <string name="st_stop" formatted="false">DUR</string>
     <string name="st_check" formatted="false">Aracın çevresini her zaman kontrol et</string>
     <string name="w_fallback" formatted="false">Tekerlek görünümü yok: yan kameralar tam</string>
+    <string name="rl_title" formatted="false">Orijinal kamera kapalı</string>
+    <string name="rl_body" formatted="false">Orijinal kamera, kaldırılan bir uygulama tarafından kapalı bırakıldı. Tekrar açayım mı?</string>
+    <string name="rl_yes" formatted="false">Aç</string>
+    <string name="rl_later" formatted="false">Şimdi değil</string>
+    <string name="rl_done" formatted="false">Tamam: orijinal kamera yeniden etkin.</string>
+    <string name="rl_fail" formatted="false">Tekrar açamadım. Yarın yeniden soracağım; yine olursa gruba yaz.</string>
     <string name="i_view" formatted="false">Görünüm</string>
     <string name="i_nearest" formatted="false">En yakın engel</string>
     <string name="s_tires" formatted="false">Lastik basıncı</string>

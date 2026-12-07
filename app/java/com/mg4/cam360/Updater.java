@@ -130,22 +130,70 @@ final class Updater {
         new Thread(() -> install(ctx, r, network(ctx) + " (ok dell'utente)"), "mg4-vista-aggiornamenti").start();
     }
 
+    /** 0.0.4: la rete è passata alla connessione dati durante lo scaricamento (senza l'ok dell'utente). */
+    private static final class MeteredException extends Exception {
+    }
+
+    /** 0.0.4: dopo una caduta di rete il controllo successivo si fa tra 10 minuti (non tra 6 ore). */
+    static final long RETRY_MS = 10 * 60_000L;
+
     private static void install(Context c, Release r, String net) {
         if (r.apk.isEmpty() || !r.apk.matches("[A-Za-z0-9._/\\-]+\\.apk")) {
             result(c, "✗ nome dell'APK non valido nel catalogo");
             return;
         }
-        File f = new File(c.getCacheDir(), "aggiornamento.apk");
+        // 0.0.4: lo scaricamento va in un file parziale per versione e riprende da dove si era fermato (Range)
+        String safe = r.version.replaceAll("[^0-9A-Za-z.]", "_");
+        File part = new File(c.getCacheDir(), "aggiornamento-" + safe + ".part");
+        File[] old = c.getCacheDir().listFiles((d, n) -> n.startsWith("aggiornamento-") && n.endsWith(".part"));
+        if (old != null) for (File o : old) if (!o.equals(part)) //noinspection ResultOfMethodCallIgnored
+            o.delete();
+        // in Wi-Fi senza l'ok per i dati: se la rete passa ai dati ci si ferma e si chiede (regola Wi-Fi/dati)
+        boolean meteredOk = net.contains("ok dell'utente") || !Store.askOnMobile(c);
+        long started = part.length();
+        boolean installing = false;
         try {
-            byte[] apk = get(RAW + r.apk, 64L * 1024 * 1024);
-            if (r.size > 0 && apk.length != r.size) throw new IllegalStateException("peso diverso (" + apk.length + ")");
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            StringBuilder hex = new StringBuilder();
-            for (byte x : md.digest(apk)) hex.append(String.format(Locale.US, "%02x", x & 0xFF));
-            if (!r.sha256.isEmpty() && !hex.toString().equalsIgnoreCase(r.sha256)) throw new IllegalStateException("sha256 diverso");
-            try (OutputStream o = new FileOutputStream(f)) {
-                o.write(apk);
+            int attempt = 0;
+            while (true) {
+                try {
+                    download(c, RAW + r.apk, part, 64L * 1024 * 1024, meteredOk);
+                    break;
+                } catch (java.io.FileNotFoundException nf) {
+                    throw new IllegalStateException("APK non trovato: " + r.apk);
+                } catch (MeteredException me) {
+                    pending = r;
+                    result(c, "scaricamento di " + r.version + " fermato: la rete è passata ai dati · " + mb(part.length())
+                            + " su " + mb(r.size) + " già scaricati · aspetto l'ok, poi riprende da lì");
+                    return;
+                } catch (java.io.IOException io) {
+                    // caduta di rete: al massimo 3 tentativi distanziati (15 s, 45 s), poi il prossimo controllo tra 10 min
+                    if (++attempt >= 3 || "nessuna".equals(network(c)) && attempt >= 2) throw io;
+                    Store.log(c, "aggiornamento " + r.version + ": rete caduta (" + io.getClass().getSimpleName() + ") a "
+                            + mb(part.length()) + ", riprovo tra " + (attempt == 1 ? 15 : 45) + " s");
+                    Thread.sleep(attempt == 1 ? 15_000 : 45_000);
+                    if (!"wifi".equals(network(c)) && !meteredOk) {
+                        pending = r;
+                        result(c, "scaricamento di " + r.version + " fermato: niente Wi-Fi · " + mb(part.length()) + " già scaricati · aspetto l'ok");
+                        return;
+                    }
+                }
             }
+            long len = part.length();
+            if (r.size > 0 && len != r.size) throw new IllegalStateException("peso diverso (" + len + ")");
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = new FileInputStream(part)) {
+                byte[] b = new byte[65536];
+                int n;
+                while ((n = in.read(b)) > 0) md.update(b, 0, n);
+            }
+            StringBuilder hex = new StringBuilder();
+            for (byte x : md.digest()) hex.append(String.format(Locale.US, "%02x", x & 0xFF));
+            if (!r.sha256.isEmpty() && !hex.toString().equalsIgnoreCase(r.sha256)) {
+                //noinspection ResultOfMethodCallIgnored
+                part.delete();   // file rovinato: la prossima volta si riparte da zero
+                throw new IllegalStateException("sha256 diverso");
+            }
+            installing = true;
             // l'originale torna com'era prima di sostituire MG4 Vista
             Original.repair(c, "installazione dell'aggiornamento " + r.version);
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
@@ -153,7 +201,7 @@ final class Updater {
             sp.setAppPackageName(c.getPackageName());
             int id = pi.createSession(sp);
             try (PackageInstaller.Session s = pi.openSession(id)) {
-                try (OutputStream o = s.openWrite("mg4vista.apk", 0, f.length()); InputStream in = new FileInputStream(f)) {
+                try (OutputStream o = s.openWrite("mg4vista.apk", 0, len); InputStream in = new FileInputStream(part)) {
                     byte[] b = new byte[65536];
                     int n;
                     while ((n = in.read(b)) > 0) o.write(b, 0, n);
@@ -162,12 +210,56 @@ final class Updater {
                 PendingIntent done = PendingIntent.getBroadcast(c, 7, new Intent("com.mg4.cam360.AGGIORNATA").setPackage(c.getPackageName()), 0);
                 s.commit(done.getIntentSender());
             }
-            result(c, "installazione di " + r.version + " avviata · " + mb(apk.length) + " · rete " + net);
+            result(c, "installazione di " + r.version + " avviata · " + mb(len) + (started > 0 ? " (ripreso da " + mb(started) + ")" : "")
+                    + " · rete " + net);
+        } catch (java.io.IOException e) {
+            // rete caduta: il pezzo resta, il prossimo controllo tra 10 minuti riprende da lì
+            Store.setUpdateChecked(c, System.currentTimeMillis() - EVERY_MS + RETRY_MS);
+            result(c, "✗ aggiornamento " + r.version + " interrotto (rete): " + mb(part.length()) + " scaricati, riprende tra 10 minuti");
         } catch (Throwable e) {
             result(c, "✗ aggiornamento " + r.version + " non riuscito: " + e.getMessage());
         } finally {
             //noinspection ResultOfMethodCallIgnored
-            f.delete();
+            if (installing) part.delete();
+        }
+    }
+
+    /**
+     * 0.0.4: scaricamento in un file, ripreso da dove era arrivato (intestazione Range; se il server risponde 200
+     * si riparte da zero). Ogni MB controlla la rete: niente rete = IOException, dati senza ok = MeteredException.
+     */
+    private static void download(Context c, String url, File part, long max, boolean meteredOk) throws Exception {
+        long have = part.exists() ? part.length() : 0;
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(15000);
+        h.setReadTimeout(60000);
+        h.setRequestProperty("User-Agent", "MG4-Vista");
+        if (have > 0) h.setRequestProperty("Range", "bytes=" + have + "-");
+        try {
+            int code = h.getResponseCode();
+            if (code == 416 && have > 0) return;              // già tutto scaricato
+            if (code == 404) throw new java.io.FileNotFoundException(url);
+            boolean append = code == 206 && have > 0;
+            if (code != 200 && code != 206) throw new IllegalStateException("HTTP " + code);
+            if (!append) have = 0;
+            try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(part, append)) {
+                byte[] b = new byte[65536];
+                int n;
+                long tot = have, nextCheck = have + 1_000_000;
+                while ((n = in.read(b)) > 0) {
+                    tot += n;
+                    if (tot > max) throw new IllegalStateException("file troppo grande");
+                    o.write(b, 0, n);
+                    if (tot >= nextCheck) {
+                        nextCheck = tot + 1_000_000;
+                        String net = network(c);
+                        if ("nessuna".equals(net)) throw new java.io.IOException("rete persa");
+                        if ("dati".equals(net) && !meteredOk) throw new MeteredException();
+                    }
+                }
+            }
+        } finally {
+            h.disconnect();
         }
     }
 

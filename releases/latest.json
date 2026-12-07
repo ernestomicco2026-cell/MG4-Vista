@@ -1,8 +1,8 @@
 {
-  "version": "0.0.3",
-  "versionCode": 17,
-  "apk": "releases/MG4-Vista-0.0.3.apk",
-  "size": 2693548,
-  "sha256": "84db7bebb77ea71dd45d9b5df3c0a15717a6dfe3cd647489e1c50c289741e40f",
-  "notes": "ALPHA. Grafica nuova a tre schede come il launcher (dati e visuali a sinistra, vista dall'alto al centro, telecamera a destra; in Dall'alto la telecamera di marcia). Vista Ruote di nuovo con le immagini, niente rettangolo nero intorno all'auto, pressione gomme attivabile dalle impostazioni (spenta di serie)."
+  "version": "0.0.4",
+  "versionCode": 18,
+  "apk": "releases/MG4-Vista-0.0.4.apk",
+  "size": 2705836,
+  "sha256": "12c94f7aa931782d7f7c28d9a7eadec3b60f2c0e891429970bbee56ec4ee5cb5",
+  "notes": "ALPHA. Nessun errore falso quando un'altra app 360 spegne la telecamera originale; se un'app 360 tolta la lascia spenta, MG4 Vista chiede se riaccenderla e lo fa solo con l'ok. Tolto l'errore grafico della vista Ruote; aggiornamenti che riprendono dopo una caduta di rete."
 }

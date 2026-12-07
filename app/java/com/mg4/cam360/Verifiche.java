@@ -8,7 +8,8 @@ import java.util.zip.ZipFile;
 
 /**
  * 0.0.1: controlli automatici a ogni avvio del servizio, con esito nei log (✓ / ✗ / "non disponibile"):
- * verifica.originale, verifica.ripiego, verifica.motore, verifica.viste, verifica.sensori, verifica.anteprima,
+ * verifica.originale (0.0.4: ✓ attiva / neutra «gestita da altra app» / ✗ solo senza spiegazione), verifica.riaccensione,
+ * verifica.ripiego, verifica.motore, verifica.viste, verifica.sensori, verifica.anteprima,
  * verifica.sentinella, verifica.aggiornamenti (0.0.3: verifica.vistaRuote solo "non disponibile" senza 360°: il ✓/✗ lo
  * scrivono il test automatico e la schermata). Solo letture: niente telecamere aperte (quello lo fa il test automatico).
  */
@@ -33,22 +34,34 @@ final class Verifiche {
         }, "mg4-vista-verifiche").start();
     }
 
-    private static void run(Context c, CarData car, String why) {
-        Store.log(c, "verifiche (" + why + ")");
-        int dot = Dotazione.get(c);
-
+    /** verifica.originale (0.0.4: usata anche subito dopo la riaccensione). */
+    static void originale(Context c, int dot) {
         // originale: installata e con tutti i componenti attivi (a parte il ricevitore preso da MG4 Vista mentre è sana)
         if (dot == Dotazione.D360) {
             java.util.List<String> off = Original.disabled(c, Original.PKG);
             boolean onlyLease = off.size() == 1 && off.get(0).endsWith("CarBroadcastReceiver") && Original.leaseHeld(c);
             if (off.isEmpty()) Store.put(c, "verifica.originale", "✓ 360 originale installata, tutto attivo");
             else if (onlyLease) Store.put(c, "verifica.originale", "✓ 360 originale installata, ricevitore della retromarcia preso da MG4 Vista finché è sana");
-            else Store.put(c, "verifica.originale", "✗ spenti " + off + (Convivenza.other(c) != null ? " (c'è " + Convivenza.other(c) + ")" : ""));
+            // 0.0.4: spenta da un'altra app 360 installata = riga neutra (la gestisce lei); ✗ solo senza spiegazione
+            else if (Convivenza.other(c) != null) Store.put(c, "verifica.originale", "spenta da un'altra app ("
+                    + Convivenza.otherLabel(c) + ", " + Convivenza.other(c) + "): la gestisce lei · spenti " + off);
+            else Store.put(c, "verifica.originale", "✗ spenti " + off + " senza un'altra app che lo spieghi: proposta di riaccensione");
         } else if (dot == Dotazione.REAR) {
             java.util.List<String> off = Original.disabled(c, Original.EVS_PKG);
             Store.put(c, "verifica.originale", off.isEmpty() ? "✓ retrocamera originale installata, tutto attivo (MG4 Vista non la tocca)"
-                    : "✗ retrocamera originale con spenti " + off);
+                    : Convivenza.other(c) != null ? "spenta da un'altra app (" + Convivenza.otherLabel(c) + ", " + Convivenza.other(c)
+                    + "): la gestisce lei · spenti " + off
+                    : "✗ retrocamera originale con spenti " + off + " senza un'altra app che lo spieghi: proposta di riaccensione");
         } else Store.put(c, "verifica.originale", "non disponibile: nessuna app delle telecamere originale");
+    }
+
+    private static void run(Context c, CarData car, String why) {
+        Store.log(c, "verifiche (" + why + ")");
+        int dot = Dotazione.get(c);
+
+        originale(c, dot);
+        // 0.0.4: riaccensione dell'originale (ultima proposta ed esito)
+        Store.put(c, "verifica.riaccensione", Riaccensione.verify(c));
 
         // ripiego: l'originale si può aprire (attività esportata e servizio presenti)
         if (dot == Dotazione.D360) {

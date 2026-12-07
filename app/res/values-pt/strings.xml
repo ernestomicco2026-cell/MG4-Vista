@@ -21,6 +21,12 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Verifique sempre o ambiente à volta do carro</string>
     <string name="w_fallback" formatted="false">Vista das rodas indisponível: câmaras laterais inteiras</string>
+    <string name="rl_title" formatted="false">Câmara original desligada</string>
+    <string name="rl_body" formatted="false">A câmara original ficou desligada por uma app que foi removida. Volto a ligá-la?</string>
+    <string name="rl_yes" formatted="false">Ligar</string>
+    <string name="rl_later" formatted="false">Agora não</string>
+    <string name="rl_done" formatted="false">Feito: a câmara original está novamente ativa.</string>
+    <string name="rl_fail" formatted="false">Não consegui ligá-la. Volto a perguntar amanhã; se voltar a acontecer, escreva no grupo.</string>
     <string name="i_view" formatted="false">Vista</string>
     <string name="i_nearest" formatted="false">Obstáculo mais próximo</string>
     <string name="s_tires" formatted="false">Pressão dos pneus</string>

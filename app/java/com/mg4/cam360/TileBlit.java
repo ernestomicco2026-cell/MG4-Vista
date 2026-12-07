@@ -16,7 +16,8 @@ import java.nio.FloatBuffer;
  * 0.0.3: la copia in sé funzionava. L'errore 1280 (GL_INVALID_ENUM) dei log 0.0.2 era vecchio: lo lasciavano le chiamate
  * glEnable(GL_LINE_SMOOTH) e glHint(GL_LINE_SMOOTH_HINT) fatte prima del disegno del motore, che in OpenGL ES 2 non
  * esistono. glGetError restituisce il primo errore in coda, quindi la copia sembrava fallita e i riquadri restavano neri.
- * Ora la coda si svuota prima della copia e si guarda solo l'errore della copia.
+ * Ora la coda si svuota prima della copia e si guarda solo l'errore della copia. 0.0.4: tolte anche le chiamate alla
+ * fonte; lo svuotamento resta come sicurezza (se il motore lasciasse un errore, la riga del log lo dice).
  */
 final class TileBlit {
     private static final String VS = "attribute vec2 p; attribute vec2 t; varying vec2 v;"

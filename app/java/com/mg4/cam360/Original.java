@@ -121,6 +121,12 @@ final class Original {
     /** Prende la presa: spegne il solo ricevitore della retromarcia dell'originale. */
     static synchronized boolean take(Context c, String why) {
         if (!installed(c)) return false;
+        if (receiverOff(c) && !leaseHeld(c)) {
+            // 0.0.4: spento da qualcun altro (un'altra app 360, o rimasto spento da un'app tolta): non lo si fa proprio,
+            // così al rilascio non lo si riaccende di nascosto. MG4 Vista si apre lo stesso in retromarcia.
+            once(c, "ricevitore già spento da altri: non lo prendo (la retromarcia apre MG4 Vista lo stesso)");
+            return false;
+        }
         try {
             File f = leaseFile(c);
             try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) {
@@ -144,6 +150,15 @@ final class Original {
      * oppure se è spento senza che ci sia un'altra app delle telecamere a volerlo così (avanzo di versioni vecchie).
      */
     static synchronized void release(Context c, String why) {
+        release(c, why, false);
+    }
+
+    /**
+     * force = richiesta esplicita dell'utente (pulsante Disinstalla): il ricevitore spento senza un'altra app che lo
+     * spieghi si rimette a DEFAULT anche se non l'aveva spento MG4 Vista. Senza force (0.0.4, scelta di Ernesto del
+     * 07/12) non si tocca: si propone la riaccensione ({@link Riaccensione}) e si riaccende solo con l'ok.
+     */
+    static synchronized void release(Context c, String why, boolean force) {
         boolean ours = leaseHeld(c);
         //noinspection ResultOfMethodCallIgnored
         leaseFile(c).delete();
@@ -154,7 +169,12 @@ final class Original {
             return;
         }
         if (!ours && Convivenza.other(c) != null) {
-            Store.put(c, "360.originale", "ricevitore spento da un'altra app (" + Convivenza.other(c) + "): non lo tocco");
+            once(c, "ricevitore spento da un'altra app (" + Convivenza.other(c) + "): non lo tocco");
+            return;
+        }
+        if (!ours && !force) {
+            once(c, "ricevitore spento senza un'altra app che lo spieghi: lo riaccendo solo con l'ok (" + why + ")");
+            Riaccensione.request(c);
             return;
         }
         try {
@@ -173,14 +193,53 @@ final class Original {
      * Restituisce quanti componenti ha rimesso.
      */
     static synchronized int repair(Context c, String why) {
-        release(c, why);
+        return repair(c, why, false);
+    }
+
+    /**
+     * 0.0.4: senza force la riparazione rilascia solo la presa di MG4 Vista; se restano pezzi dell'originale spenti
+     * senza un'altra app installata che lo spieghi (per esempio un'app 360 tolta) si propone la riaccensione e si
+     * aspetta l'ok dell'utente. Con force (pulsante Disinstalla, scelta esplicita) si rimette tutto a DEFAULT.
+     */
+    static synchronized int repair(Context c, String why, boolean force) {
+        release(c, why, force);
         if (Convivenza.other(c) != null) {
-            Store.put(c, "360.originale", "riparazione saltata (" + why + "): c'è " + Convivenza.other(c));
+            once(c, "riparazione saltata (" + why + "): c'è " + Convivenza.other(c));
+            return 0;
+        }
+        if (!force) {
+            if (!disabled(c, PKG).isEmpty() || !disabled(c, EVS_PKG).isEmpty()) Riaccensione.request(c);
             return 0;
         }
         int n = repairPackage(c, PKG) + repairPackage(c, EVS_PKG);
         if (n > 0) Store.put(c, "360.originale", n + " componenti delle app originali rimessi a DEFAULT (" + why + ")");
         return n;
+    }
+
+    /** 0.0.4: riaccensione dopo l'ok dell'utente: app e componenti delle due app originali a DEFAULT. */
+    static synchronized int relight(Context c) {
+        return repairPackage(c, PKG) + repairPackage(c, EVS_PKG);
+    }
+
+    /** 0.0.4: la schermata dell'originale è attiva (app e AVMActivity non spente). */
+    static boolean screenOn(Context c) {
+        try {
+            PackageManager pm = c.getPackageManager();
+            int app = pm.getApplicationEnabledSetting(PKG);
+            if (app != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && app != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return false;
+            return pm.getComponentEnabledSetting(new ComponentName(PKG, ACTIVITY)) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static volatile String lastOnce = "";
+
+    /** Riga 360.originale scritta solo quando cambia (release e take si chiamano spesso). */
+    private static void once(Context c, String line) {
+        if (line.equals(lastOnce)) return;
+        lastOnce = line;
+        Store.put(c, "360.originale", line);
     }
 
     private static int repairPackage(Context c, String pkg) {

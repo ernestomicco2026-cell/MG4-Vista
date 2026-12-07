@@ -21,6 +21,12 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Achte immer auf die Umgebung des Autos</string>
     <string name="w_fallback" formatted="false">Radansicht nicht verfügbar: ganze Seitenkameras</string>
+    <string name="rl_title" formatted="false">Originalkamera ausgeschaltet</string>
+    <string name="rl_body" formatted="false">Die Originalkamera wurde von einer entfernten App ausgeschaltet gelassen. Soll ich sie wieder einschalten?</string>
+    <string name="rl_yes" formatted="false">Einschalten</string>
+    <string name="rl_later" formatted="false">Nicht jetzt</string>
+    <string name="rl_done" formatted="false">Erledigt: Die Originalkamera ist wieder aktiv.</string>
+    <string name="rl_fail" formatted="false">Das Einschalten hat nicht geklappt. Ich frage morgen noch einmal; wenn es wieder passiert, schreib in die Gruppe.</string>
     <string name="i_view" formatted="false">Ansicht</string>
     <string name="i_nearest" formatted="false">Nächstes Hindernis</string>
     <string name="s_tires" formatted="false">Reifendruck</string>

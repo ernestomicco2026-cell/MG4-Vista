@@ -64,7 +64,7 @@ need = {
     "BootReceiver.java": ["Original.repair("],
     "VistaApp.java": ["Original.release(c, \"crash\")"],
     "Guardia.java": ["Original.release(c, \"guardia: \""],
-    "Cam360Activity.java": ["Original.repair(this, \"pulsante Disinstalla\")"],
+    "Cam360Activity.java": ["Original.repair(this, \"pulsante Disinstalla\", true)"],
     "Updater.java": ["Original.repair(c, \"installazione dell'aggiornamento"],
 }
 miss = []

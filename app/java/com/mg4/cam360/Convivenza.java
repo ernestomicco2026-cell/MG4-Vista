@@ -66,4 +66,20 @@ final class Convivenza {
         if (o == null) return "nessuna altra app delle telecamere";
         return o + " · retromarcia a " + (otherOwnsReverse(c) ? "altra app" : "MG4 Vista");
     }
+
+    /**
+     * 0.0.4: una sola riga chiara su chi si apre davvero in retromarcia (prima c'erano due righe in contraddizione:
+     * «retromarcia a altra app» e «retromarcia a MG4 Vista: true», che era solo l'impostazione).
+     */
+    static String reverseOpens(Context c) {
+        String o = other(c);
+        int dot = Dotazione.get(c);
+        if (o != null && otherOwnsReverse(c)) return "l'altra app " + otherLabel(c) + " (" + o + "); MG4 Vista si apre solo a mano";
+        String also = o != null ? " (c'è anche " + o + ", retromarcia scelta per MG4 Vista)" : "";
+        if (dot == Dotazione.REAR) return "la retrocamera originale (MG4 Vista non la sostituisce in retromarcia)" + also;
+        if (dot != Dotazione.D360) return "l'app originale (telecamera non riconosciuta)" + also;
+        if (!Store.takeover(c)) return "la 360 originale (retromarcia a MG4 Vista spenta nelle impostazioni)" + also;
+        if (Store.engineBlocked(c)) return "la 360 originale (motore di MG4 Vista bloccato: " + Store.engineError(c) + ")" + also;
+        return "MG4 Vista (la 360 originale se MG4 Vista non parte entro 2 s)" + also;
+    }
 }

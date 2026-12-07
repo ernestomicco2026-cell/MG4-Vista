@@ -5,5 +5,11 @@
         <item name="android:windowBackground">@color/cam_bg</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
+    <!-- 0.0.4: finestra di riaccensione dell'originale, sopra quello che c'è -->
+    <style name="Riaccendi" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
     <color name="cam_bg">#FF000000</color>
 </resources>

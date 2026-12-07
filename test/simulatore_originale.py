@@ -28,21 +28,34 @@ class Auto:
         self.altra_app = altra_app
         self.davanti = "home"
         self.log = []
+        self.proposta = False            # 0.0.4: finestra «Riaccendi / Non ora» da mostrare
 
     # ---------------------------------------------------------------- Original
     def take(self):
+        if self.receiver == DISABLED and not self.presa:
+            self.log.append("take: ricevitore già spento da altri, non lo prendo")   # 0.0.4
+            return
         self.presa = True
         self.receiver = DISABLED
 
-    def release(self, why):
+    def release(self, why, force=False):
         ours = self.presa
         self.presa = False
-        if self.receiver == DISABLED and (ours or not self.altra_app):
-            self.receiver = DEFAULT
+        if self.receiver == DISABLED:
+            if ours or (force and not self.altra_app):
+                self.receiver = DEFAULT
+            elif not self.altra_app:
+                self.proposta = True                  # 0.0.4: si riaccende solo con l'ok
         self.log.append("release: " + why)
 
-    def repair(self, why):
-        self.release(why)
+    def repair(self, why, force=False):
+        self.release(why, force)
+
+    def riaccendi(self):
+        """0.0.4: «Riaccendi» nella finestra."""
+        if self.proposta and not self.altra_app:
+            self.receiver = DEFAULT
+            self.proposta = False
 
     def apri_originale(self, why):
         self.release("ripiego: " + why)
@@ -136,8 +149,8 @@ class Auto:
     # ---------------------------------------------------------------- disinstallazioni
     def disinstalla_dal_pulsante(self):
         self.davanti = "impostazioni"
-        self.repair("pulsante Disinstalla")
-        self.release("servizio fermato")             # stopService → onDestroy
+        self.repair("pulsante Disinstalla", force=True)
+        self.release("servizio fermato", force=True)  # stopService → onDestroy
         self.main_vivo = self.guardia_viva = False
         self.davanti = "installer"
         self.vista_installata = False
@@ -233,6 +246,20 @@ def main():
     def altra_app():
         a = Auto(altra_app=True); a.boot(); return a
 
+    # 0.0.4: un'altra app 360 ha spento il ricevitore ed è stata tolta
+    def tolta_proposta():
+        a = Auto(); a.receiver = DISABLED; a.boot(); assert a.proposta and not a.presa; return a
+
+    def tolta_riaccesa():
+        a = Auto(); a.receiver = DISABLED; a.boot(); a.riaccendi(); a.servizio_giro(); return a
+
+    def tolta_riaccesa_poi_vista_tolta():
+        a = Auto(launcher=False); a.receiver = DISABLED; a.boot(); a.riaccendi(); a.servizio_giro()
+        a.disinstalla_dalle_impostazioni_android(); return a
+
+    def tolta_non_ora_vista_tolta_senza_launcher():
+        a = Auto(launcher=False); a.receiver = DISABLED; a.boot(); a.disinstalla_dalle_impostazioni_android(); return a
+
     righe = [
         scenario("MG4 Vista sana", sana, "MG4 Vista", "MG4 Vista"),
         scenario("crash Java durante la retromarcia, poi R", crash_java, "MG4 Vista", "MG4 Vista"),
@@ -248,6 +275,10 @@ def main():
         scenario("spegnimento e riaccensione", spegni_riaccendi, "MG4 Vista", "MG4 Vista"),
         scenario("aggiornamento", aggiorna, "MG4 Vista", "MG4 Vista"),
         scenario("altra app 360 installata", altra_app, "originale", "originale"),
+        scenario("0.0.4 altra app tolta, ricevitore spento: proposta", tolta_proposta, "MG4 Vista", "MG4 Vista"),
+        scenario("0.0.4 idem, «Riaccendi»", tolta_riaccesa, "MG4 Vista", "MG4 Vista"),
+        scenario("0.0.4 «Riaccendi», poi MG4 Vista tolta senza launcher", tolta_riaccesa_poi_vista_tolta, "originale", "originale"),
+        scenario("0.0.4 «Non ora», poi MG4 Vista tolta senza launcher", tolta_non_ora_vista_tolta_senza_launcher, "originale", "originale", noto=True),
     ]
     fail = 0
     print("| scenario | R apre | tasto 360 apre | ricevitore originale | esito |")

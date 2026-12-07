@@ -115,6 +115,11 @@ public final class ReverseService extends Service {
         IntentFilter f = new IntentFilter(Intent.ACTION_SHUTDOWN);
         f.addAction(Intent.ACTION_REBOOT);
         registerReceiver(shutdown, f);
+        // 0.0.4: quando si toglie un'altra app 360 si controlla subito se ha lasciato spenta l'originale
+        IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
+        pf.addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED);
+        pf.addDataScheme("package");
+        registerReceiver(removed, pf);
         guard = new Guardia.Link(this);
         guard.bind();
         car = new CarData(this);
@@ -156,6 +161,26 @@ public final class ReverseService extends Service {
                 && !Convivenza.otherOwnsReverse(this) && guard != null && guard.ready() && car.ready()
                 && !guardScreenOnTop && System.currentTimeMillis() - startedAt > 1500;
     }
+
+    private long relightAt;
+    private volatile String relightWhy = "avvio";
+
+    /** 0.0.4: un'altra app 360 è stata tolta: controllo della riaccensione tra pochi secondi. */
+    private final BroadcastReceiver removed = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            String pkg = i.getData() == null ? "" : i.getData().getSchemeSpecificPart();
+            if (i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;   // aggiornamento, non disinstallazione
+            for (String o : Convivenza.OTHERS) {
+                if (o.equals(pkg)) {
+                    Store.put(c, "360.convivenza", pkg + " disinstallata: controllo l'originale");
+                    relightWhy = pkg + " disinstallata";
+                    Riaccensione.request(c);
+                    return;
+                }
+            }
+        }
+    };
 
     private void health(boolean force) {
         long now = System.currentTimeMillis();
@@ -209,6 +234,17 @@ public final class ReverseService extends Service {
         float speed = car.getFloat(CarData.SPEED);
         CarState.gear = gear;
         CarState.speed = speed;
+        // 0.0.4: originale rimasta spenta da un'app tolta: proposta di riaccensione (ogni minuto, all'avvio dopo 8 s,
+        // subito dopo una richiesta o la disinstallazione di un'altra app 360). Solo letture: nessun comando all'auto.
+        if (now - startedAt > 8000 && (now - relightAt > 60_000 || (Riaccensione.requested && now - relightAt > 3000))) {
+            relightAt = now;
+            try {
+                Riaccensione.check(this, relightWhy);
+            } catch (Throwable e) {
+                Store.log(this, "riaccensione: controllo non riuscito " + e);
+            }
+            relightWhy = "controllo periodico";
+        }
         boolean slow = Float.isNaN(speed) || Math.abs(speed) < 15f;
         // retromarcia durante il test automatico: il test libera subito le telecamere
         if (gear == CarData.GEAR_REVERSE && AutoTest.running) AutoTest.abort = true;
@@ -402,6 +438,10 @@ public final class ReverseService extends Service {
         Original.release(this, "servizio fermato");
         try {
             unregisterReceiver(shutdown);
+        } catch (Throwable ignored) {
+        }
+        try {
+            unregisterReceiver(removed);
         } catch (Throwable ignored) {
         }
         if (guard != null) guard.closeClean();

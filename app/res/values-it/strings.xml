@@ -21,6 +21,12 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Controlla sempre l\'ambiente intorno all\'auto</string>
     <string name="w_fallback" formatted="false">Vista ruote non disponibile: telecamere laterali intere</string>
+    <string name="rl_title" formatted="false">Telecamera originale spenta</string>
+    <string name="rl_body" formatted="false">La telecamera originale è rimasta spenta da un\'app che è stata tolta. La riaccendo?</string>
+    <string name="rl_yes" formatted="false">Riaccendi</string>
+    <string name="rl_later" formatted="false">Non ora</string>
+    <string name="rl_done" formatted="false">Fatto: la telecamera originale è di nuovo attiva.</string>
+    <string name="rl_fail" formatted="false">Non sono riuscito a riaccenderla. Te lo richiedo domani; se succede ancora, scrivi nel gruppo.</string>
     <string name="i_view" formatted="false">Visuale</string>
     <string name="i_nearest" formatted="false">Ostacolo più vicino</string>
     <string name="s_tires" formatted="false">Pressione delle gomme</string>

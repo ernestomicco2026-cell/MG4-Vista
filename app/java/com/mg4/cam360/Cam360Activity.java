@@ -640,14 +640,14 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
      */
     @Override
     public void uninstall() {
-        Original.repair(this, "pulsante Disinstalla");
+        Original.repair(this, "pulsante Disinstalla", true);
         Anteprima.closeAll(this, "disinstallazione");
         if (Sentinella.active()) Sentinella.stop(this, Sentinella.END_USER);
         try {
             stopService(new Intent(this, ReverseService.class));
         } catch (Throwable ignored) {
         }
-        Original.release(this, "pulsante Disinstalla (servizio fermato)");
+        Original.release(this, "pulsante Disinstalla (servizio fermato)", true);
         Original.logStatus(this);
         try {
             startActivity(new Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + getPackageName()))
@@ -901,8 +901,8 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
             GLES20.glDisable(GLES20.GL_DEPTH_TEST);
             GLES20.glEnable(GLES20.GL_BLEND);
             GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
-            g.glEnable(GL10.GL_LINE_SMOOTH);
-            g.glHint(GL10.GL_LINE_SMOOTH_HINT, GL10.GL_NICEST);
+            // 0.0.4: tolte glEnable(GL_LINE_SMOOTH) e glHint(GL_LINE_SMOOTH_HINT): in OpenGL ES 2 non esistono, non
+            // facevano niente e lasciavano l'errore 1280 (GL_INVALID_ENUM) in coda a ogni fotogramma
             GLES20.glLineWidth(4f);
             engine.draw(mode);
             if (v == VIEW_BACK) {
@@ -1060,8 +1060,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glDepthFunc(GLES20.GL_LEQUAL);
-        g.glEnable(GL10.GL_LINE_SMOOTH);
-        GLES20.glLineWidth(3f);
+        GLES20.glLineWidth(3f);   // 0.0.4: niente più GL_LINE_SMOOTH (non esiste in ES 2, lasciava l'errore 1280)
         engine.draw(512);
         if (lines) {
             engine.angle(-a);
