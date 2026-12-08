@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4-Vista-0.0.4.apk"><img alt="Scarica / Download 0.0.4 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.4%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
+<a href="releases/MG4-Vista-0.0.5.apk"><img alt="Scarica / Download 0.0.5 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.5%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -91,8 +91,8 @@ permette una di queste cose, la sentinella non compare.
 
 ### Installazione
 
-Scarica `MG4-Vista-0.0.4.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
-con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.4.apk`). Si installa sopra le versioni di prova
+Scarica `MG4-Vista-0.0.5.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
+con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.5.apk`). Si installa sopra le versioni di prova
 «MG4 360» già in auto, senza disinstallarle.
 
 ### Aggiornamenti
@@ -103,9 +103,9 @@ l'ok, con il peso del file, perché l'auto ha pochi MB di dati: vale anche per g
 
 ### La telecamera originale
 
-MG4 Vista non blocca mai la telecamera dell'auto. Per aprirsi in retromarcia al suo posto spegne un solo pezzo
-dell'app originale, e solo mentre è accesa e funziona: lo rimette a posto a ogni spegnimento, a ogni errore, prima
-di un aggiornamento e prima della disinstallazione. Per toglierla usa **Impostazioni → Sistema → Disinstalla
+MG4 Vista non blocca mai la telecamera dell'auto. Dalla 0.0.5 non spegne più niente dell'app originale: in
+retromarcia l'originale si apre come sempre e MG4 Vista si mette davanti a lei. Se MG4 Vista è chiusa o non parte,
+resta l'originale. Per toglierla usa **Impostazioni → Sistema → Disinstalla
 MG4 Vista**: prima la telecamera originale torna com'era, poi Android chiede la conferma.
 
 Se un'altra app 360 (per esempio MG4 Camera Mod) ha spento la telecamera originale, MG4 Vista non la tocca finché
@@ -128,6 +128,15 @@ già un aiuto. Grazie!
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.0.5 (ALPHA)
+
+- Retromarcia sempre con una telecamera: MG4 Vista non spegne più la retromarcia della 360 originale. L'originale si
+  apre come sempre e MG4 Vista si mette davanti; se MG4 Vista è chiusa, resta l'originale.
+- Il servizio della retromarcia riparte anche quando l'infotainment si risveglia senza un riavvio completo, e un
+  controllo ogni 15 minuti lo riavvia se manca.
+- Aggiornamento da dentro l'app: corretto l'errore «Not allowed to install non-system apps on internal storage».
+- Verifiche più chiare: chi riceve la retromarcia adesso e l'ultimo risveglio.
 
 #### 0.0.4 (ALPHA)
 
@@ -210,8 +219,8 @@ on. If the car does not allow one of these things, the sentry does not show up.
 
 ### Installation
 
-Download `MG4-Vista-0.0.4.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
-the car's file manager, or `adb install -r MG4-Vista-0.0.4.apk`). It installs over the “MG4 360” test versions already
+Download `MG4-Vista-0.0.5.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
+the car's file manager, or `adb install -r MG4-Vista-0.0.5.apk`). It installs over the “MG4 360” test versions already
 in the car, without uninstalling them.
 
 ### Updates
@@ -222,9 +231,9 @@ mobile data: ask first”.
 
 ### The original camera
 
-MG4 Vista never blocks the car's camera. To open in reverse instead of it, it turns off just one piece of the original
-app, and only while it is running and working: it puts it back at every switch-off, every error, before an update and
-before uninstalling. To remove it use **Settings → System → Uninstall MG4 Vista**: first the original camera goes back
+MG4 Vista never blocks the car's camera. From 0.0.5 it no longer switches off any part of the original app: in reverse
+the original opens as always and MG4 Vista places itself in front of it. If MG4 Vista is closed or does not start, the
+original stays. To remove it use **Settings → System → Uninstall MG4 Vista**: first the original camera goes back
 as it was, then Android asks for confirmation.
 
 If another 360 app (for example MG4 Camera Mod) has switched off the original camera, MG4 Vista leaves it alone while
@@ -244,6 +253,15 @@ amount**: even **€2** helps to keep testing new versions in the car. A star or
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.0.5 (ALPHA)
+
+- Reverse always shows a camera: MG4 Vista no longer switches off the reverse trigger of the original 360. The original
+  opens as always and MG4 Vista places itself in front; if MG4 Vista is closed, the original stays.
+- The reverse service restarts even when the infotainment wakes up without a full restart, and a check every 15
+  minutes restarts it if it is missing.
+- In-app update: fixed the error “Not allowed to install non-system apps on internal storage”.
+- Clearer checks: who receives reverse right now and the last wake-up.
 
 #### 0.0.4 (ALPHA)
 

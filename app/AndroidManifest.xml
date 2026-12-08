@@ -121,6 +121,17 @@
             android:configChanges="uiMode|orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|locale|layoutDirection|density|fontScale"
             android:exported="false" />
 
+        <!-- 0.0.5: esito dell'aggiornamento da dentro l'app -->
+        <receiver
+            android:name=".Updater$Esito"
+            android:exported="false" />
+
+        <!-- 0.0.5: controllo periodico che riavvia il servizio della retromarcia se manca -->
+        <service
+            android:name=".Risveglio$Controllo"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
         <!-- 0.0.4: proposta di riaccendere l'originale rimasta spenta da un'app tolta -->
         <activity
             android:name=".RiaccendiActivity"

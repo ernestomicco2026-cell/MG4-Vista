@@ -29,6 +29,10 @@ public final class VistaApp extends Application {
             }
             if (before != null) before.uncaughtException(t, e);
         });
+        // 0.0.5: risveglio dell'infotainment senza BOOT_COMPLETED (sospensione): schermo acceso o sbloccato → il
+        // servizio riparte se manca. E il controllo periodico (JobScheduler, ogni 15 minuti).
+        Risveglio.register(this);
+        Risveglio.schedule(this);
     }
 
     private static String processName() {

@@ -14,6 +14,10 @@ import sys
 DEFAULT, DISABLED = "DEFAULT", "DISABLED"
 
 
+# 0.0.5: MG4 Vista non spegne più il ricevitore della retromarcia dell'originale (Original.TAKE_DISABLED)
+PRESA_SPENTA = True
+
+
 class Auto:
     def __init__(self, launcher=True, altra_app=False):
         self.receiver = DEFAULT          # stato persistente del componente dell'originale
@@ -32,6 +36,9 @@ class Auto:
 
     # ---------------------------------------------------------------- Original
     def take(self):
+        if PRESA_SPENTA:                                                      # 0.0.5: strada sicura
+            self.log.append("take: non si prende più (originale sempre accesa)")
+            return
         if self.receiver == DISABLED and not self.presa:
             self.log.append("take: ricevitore già spento da altri, non lo prendo")   # 0.0.4
             return
@@ -182,6 +189,17 @@ class Auto:
             self.receiver = DEFAULT
             self.log.append("launcher: originale riaccesa")
 
+    def sospensione_e_risveglio(self, schermo_riavvia=True):
+        """0.0.5: l'infotainment si sospende (il processo viene chiuso di colpo, nessun avviso) e si risveglia senza
+        BOOT_COMPLETED; SCREEN_ON/USER_PRESENT o il controllo periodico riavviano il servizio se il processo riparte."""
+        self.main_vivo = self.guardia_viva = False
+        if schermo_riavvia:
+            self.avvio_servizio()
+
+    def chiusura_a_forza(self):
+        """am force-stop / kill: processo chiuso di colpo, nessuna riparazione."""
+        self.main_vivo = self.guardia_viva = False
+
     def forza_interruzione(self):
         self.davanti = "impostazioni"
         self.servizio_giro()
@@ -260,6 +278,15 @@ def main():
     def tolta_non_ora_vista_tolta_senza_launcher():
         a = Auto(launcher=False); a.receiver = DISABLED; a.boot(); a.disinstalla_dalle_impostazioni_android(); return a
 
+    def sospesa_senza_riavvio():
+        a = Auto(); a.boot(); a.sospensione_e_risveglio(schermo_riavvia=False); return a
+
+    def sospesa_con_riavvio():
+        a = Auto(); a.boot(); a.sospensione_e_risveglio(); return a
+
+    def chiusa_a_forza():
+        a = Auto(launcher=False); a.boot(); a.chiusura_a_forza(); return a
+
     righe = [
         scenario("MG4 Vista sana", sana, "MG4 Vista", "MG4 Vista"),
         scenario("crash Java durante la retromarcia, poi R", crash_java, "MG4 Vista", "MG4 Vista"),
@@ -275,6 +302,9 @@ def main():
         scenario("spegnimento e riaccensione", spegni_riaccendi, "MG4 Vista", "MG4 Vista"),
         scenario("aggiornamento", aggiorna, "MG4 Vista", "MG4 Vista"),
         scenario("altra app 360 installata", altra_app, "originale", "originale"),
+        scenario("0.0.5 sospensione e risveglio, servizio non ripartito", sospesa_senza_riavvio, "originale", "originale"),
+        scenario("0.0.5 sospensione e risveglio, servizio ripartito (schermo acceso)", sospesa_con_riavvio, "MG4 Vista", "MG4 Vista"),
+        scenario("0.0.5 MG4 Vista chiusa a forza (am force-stop / kill), senza launcher", chiusa_a_forza, "originale", "originale"),
         scenario("0.0.4 altra app tolta, ricevitore spento: proposta", tolta_proposta, "MG4 Vista", "MG4 Vista"),
         scenario("0.0.4 idem, «Riaccendi»", tolta_riaccesa, "MG4 Vista", "MG4 Vista"),
         scenario("0.0.4 «Riaccendi», poi MG4 Vista tolta senza launcher", tolta_riaccesa_poi_vista_tolta, "originale", "originale"),

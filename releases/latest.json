@@ -1,8 +1,8 @@
 {
-  "version": "0.0.4",
-  "versionCode": 18,
-  "apk": "releases/MG4-Vista-0.0.4.apk",
+  "version": "0.0.5",
+  "versionCode": 19,
+  "apk": "releases/MG4-Vista-0.0.5.apk",
   "size": 2705836,
-  "sha256": "12c94f7aa931782d7f7c28d9a7eadec3b60f2c0e891429970bbee56ec4ee5cb5",
-  "notes": "ALPHA. Nessun errore falso quando un'altra app 360 spegne la telecamera originale; se un'app 360 tolta la lascia spenta, MG4 Vista chiede se riaccenderla e lo fa solo con l'ok. Tolto l'errore grafico della vista Ruote; aggiornamenti che riprendono dopo una caduta di rete."
+  "sha256": "362e59c5424ec0bdf4b2590622827e5339fcc1306123c46dfdd01614bc38dd1b",
+  "notes": "ALPHA. Retromarcia sempre con una telecamera: MG4 Vista non spegne più la retromarcia della 360 originale e si mette davanti a lei. Servizio che riparte anche dopo la sospensione; aggiornamento da dentro l'app corretto."
 }

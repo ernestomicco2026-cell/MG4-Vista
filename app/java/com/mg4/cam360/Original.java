@@ -120,6 +120,13 @@ final class Original {
 
     /** Prende la presa: spegne il solo ricevitore della retromarcia dell'originale. */
     static synchronized boolean take(Context c, String why) {
+        // 0.0.5 (strada sicura): MG4 Vista non spegne più il ricevitore della retromarcia dell'originale. Un processo
+        // ucciso di colpo (sospensione dell'infotainment, 08/12 sull'auto di Ernesto) non può riaccenderlo, e allora in R
+        // non compariva niente. Ora l'originale resta sempre accesa e MG4 Vista si mette davanti a lei.
+        if (TAKE_DISABLED) {
+            once(c, "ricevitore dell'originale lasciato acceso: MG4 Vista si mette davanti all'originale (" + why + ")");
+            return false;
+        }
         if (!installed(c)) return false;
         if (receiverOff(c) && !leaseHeld(c)) {
             // 0.0.4: spento da qualcun altro (un'altra app 360, o rimasto spento da un'app tolta): non lo si fa proprio,
@@ -234,6 +241,9 @@ final class Original {
     }
 
     private static volatile String lastOnce = "";
+
+    /** 0.0.5: la presa del ricevitore non si fa più (strada sicura). Il codice resta per rilasciare quella vecchia. */
+    static final boolean TAKE_DISABLED = true;
 
     /** Riga 360.originale scritta solo quando cambia (release e take si chiamano spesso). */
     private static void once(Context c, String line) {

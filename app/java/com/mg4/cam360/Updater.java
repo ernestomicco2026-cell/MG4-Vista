@@ -199,6 +199,18 @@ final class Updater {
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             sp.setAppPackageName(c.getPackageName());
+            sp.setSize(len);
+            // 0.0.5: «Not allowed to install non-system apps on internal storage». Il firmware MG non permette le app
+            // non di sistema sull'archivio scelto "in automatico": si chiede la memoria interna in modo esplicito, come
+            // fa MG4 Store (che installa MG4 Vista senza errori): INTERNAL_ONLY + INSTALL_REPLACE_EXISTING (0x2) +
+            // INSTALL_INTERNAL (0x10), come "adb install -r". Se il campo non si può impostare si va avanti come prima.
+            sp.setInstallLocation(android.content.pm.PackageInfo.INSTALL_LOCATION_INTERNAL_ONLY);
+            try {
+                java.lang.reflect.Field f = PackageInstaller.SessionParams.class.getField("installFlags");
+                f.setInt(sp, f.getInt(sp) | 0x2 | 0x10);
+            } catch (Throwable fe) {
+                Store.log(c, "aggiornamento: opzioni di installazione non impostate (" + fe.getClass().getSimpleName() + ")");
+            }
             int id = pi.createSession(sp);
             try (PackageInstaller.Session s = pi.openSession(id)) {
                 try (OutputStream o = s.openWrite("mg4vista.apk", 0, len); InputStream in = new FileInputStream(part)) {
@@ -207,7 +219,9 @@ final class Updater {
                     while ((n = in.read(b)) > 0) o.write(b, 0, n);
                     s.fsync(o);
                 }
-                PendingIntent done = PendingIntent.getBroadcast(c, 7, new Intent("com.mg4.cam360.AGGIORNATA").setPackage(c.getPackageName()), 0);
+                // 0.0.5: l'esito vero arriva a Updater.Esito (prima non lo leggeva nessuno)
+                PendingIntent done = PendingIntent.getBroadcast(c, 7, new Intent(ACTION_RESULT).setClass(c, Esito.class)
+                        .putExtra("versione", r.version), PendingIntent.FLAG_UPDATE_CURRENT);
                 s.commit(done.getIntentSender());
             }
             result(c, "installazione di " + r.version + " avviata · " + mb(len) + (started > 0 ? " (ripreso da " + mb(started) + ")" : "")
@@ -260,6 +274,31 @@ final class Updater {
             }
         } finally {
             h.disconnect();
+        }
+    }
+
+    static final String ACTION_RESULT = "com.mg4.cam360.AGGIORNATA";
+
+    /** 0.0.5: esito dell'installazione dal sistema: log aggiornamento.esito con il motivo vero. */
+    public static final class Esito extends android.content.BroadcastReceiver {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            String v = i.getStringExtra("versione");
+            if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
+                Store.put(c, "aggiornamento.esito", (v == null ? "" : v + ": ") + "serve la conferma dell'utente");
+                if (confirm != null) try {
+                    c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
+            String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            String out = st == PackageInstaller.STATUS_SUCCESS ? "✓ " + (v == null ? "" : v + " ") + "installata"
+                    : "✗ " + (v == null ? "" : v + " ") + "non installata: stato " + st + (msg == null ? "" : " · " + msg);
+            Store.put(c, "aggiornamento.esito", out);
+            result(c, out);
         }
     }
 

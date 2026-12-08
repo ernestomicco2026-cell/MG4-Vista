@@ -39,6 +39,9 @@ public final class ReverseService extends Service {
     private static final long TICK_MS = 120;
     /** Ripiego: tempo massimo perché la schermata parta dopo la richiesta (retromarcia, freccia). */
     static final long START_TIMEOUT_MS = 2000;
+    /** 0.0.5: attesa massima dell'originale in retromarcia prima di aprire comunque MG4 Vista. */
+    static final long AWAIT_ORIGINAL_MS = 1500;
+    private long awaitOriginalAt;
     /** La 360 originale aperta apposta (ripiego o pulsante nelle impostazioni): non va sostituita. */
     static volatile boolean originalAllowed;
     private static volatile boolean recheck;
@@ -73,11 +76,24 @@ public final class ReverseService extends Service {
     };
 
     static void start(Context c) {
+        start(c, "");
+    }
+
+    /** 0.0.5: avvio con il motivo (accensione, risveglio, controllo periodico…), scritto in 360.risveglio. */
+    static void start(Context c, String why) {
         try {
-            c.startForegroundService(new Intent(c, ReverseService.class));
+            c.startForegroundService(new Intent(c, ReverseService.class).putExtra(EXTRA_WHY, why));
         } catch (Throwable e) {
             Store.log(c, "servizio retromarcia non avviato: " + e);
+            Risveglio.note(c, why, false);
         }
+    }
+
+    static final String EXTRA_WHY = "perche";
+    private boolean firstCommand = true;
+
+    static boolean running() {
+        return instance != null;
     }
 
     /** Ricontrolla subito la salute e la presa (cambio di un'impostazione). */
@@ -134,6 +150,12 @@ public final class ReverseService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_TEST.equals(intent.getAction())) testRequested = true;
+        if (firstCommand) {
+            // 0.0.5: perché il servizio è (ri)partito; senza intent = ripartito da Android dopo un'uccisione (START_STICKY)
+            firstCommand = false;
+            String why = intent == null ? "ripartito da Android dopo la chiusura del processo" : intent.getStringExtra(EXTRA_WHY);
+            Risveglio.note(this, why == null || why.isEmpty() ? "apertura di MG4 Vista o richiesta interna" : why, true);
+        }
         return START_STICKY;
     }
 
@@ -188,8 +210,8 @@ public final class ReverseService extends Service {
         healthAt = now;
         boolean want = healthy();
         boolean held = Original.leaseHeld(this);
-        if (want && (!held || (now - statusAt > 10_000 && !Original.receiverOff(this)))) Original.take(this, "servizio sano");
-        else if (!want && (held || leaseWanted)) Original.release(this, reasonNotHealthy());
+        // 0.0.5: la presa non si prende più; se ne è rimasta una della 0.0.4 si lascia subito
+        if (held) Original.release(this, "0.0.5: MG4 Vista non spegne più il ricevitore dell'originale");
         leaseWanted = want;
         if (now - statusAt > 10_000) {
             statusAt = now;
@@ -265,9 +287,25 @@ public final class ReverseService extends Service {
             if (active && gear == CarData.GEAR_REVERSE && slow) {
                 // telecamera rapida di sistema all'accensione (fastrvc): tiene lei le telecamere, MG4 Vista aspetta
                 if (fastRvc()) Store.log(this, "retromarcia durante la telecamera rapida di sistema: non apro MG4 Vista");
-                else open(Cam360Activity.VIEW_BACK, "retromarcia");
+                else if (Original.receiverOff(this) || Cam360Activity.visible) open(Cam360Activity.VIEW_BACK, "retromarcia");
+                else {
+                    // 0.0.5: l'originale è accesa e si apre da sola: MG4 Vista aspetta che compaia (al massimo 1,5 s) e
+                    // poi si mette davanti; così le telecamere passano una volta sola, dall'originale a MG4 Vista
+                    awaitOriginalAt = now;
+                }
             }
+            if (gear != CarData.GEAR_REVERSE) awaitOriginalAt = 0;
             lastGear = gear;
+        }
+        if (awaitOriginalAt > 0) {
+            boolean origTop = Original.PKG.equals(topPackage());
+            if (origTop || now - awaitOriginalAt > AWAIT_ORIGINAL_MS) {
+                long waited = now - awaitOriginalAt;
+                awaitOriginalAt = 0;
+                originalOnTop = origTop;   // il controllo "originale in primo piano" non la riapre una seconda volta
+                open(Cam360Activity.VIEW_BACK, origTop ? "retromarcia (davanti all'originale dopo " + waited + " ms)"
+                        : "retromarcia (originale non comparsa in " + waited + " ms)");
+            }
         }
         // la freccia si segue sempre, così dopo una retromarcia non si apre per una freccia già accesa
         int lamp = car.getInt(CarData.TURN_LAMP);
@@ -302,7 +340,7 @@ public final class ReverseService extends Service {
             }
             if (top && !originalOnTop) {
                 Anteprima.closeAll(this, "telecamera originale aperta");
-                if (active && !originalAllowed && Store.takeover(this)) {
+                if (active && !originalAllowed && Store.takeover(this) && awaitOriginalAt == 0) {
                     Store.log(this, "360 originale in primo piano: apro MG4 Vista al suo posto");
                     open(gear == CarData.GEAR_REVERSE ? Cam360Activity.VIEW_BACK : Cam360Activity.VIEW_FRONT, "360 originale aperta");
                 }
@@ -326,8 +364,8 @@ public final class ReverseService extends Service {
      */
     private void watchdog(long now) {
         if (pendingOpenAt == 0) return;
-        if (Cam360Activity.resumedAt >= pendingOpenAt) {
-            Store.log(this, pendingWhy + ": MG4 Vista davanti in " + (Cam360Activity.resumedAt - pendingOpenAt) + " ms");
+        if (Cam360Activity.resumedAt >= pendingOpenAt || Cam360Activity.visible) {   // 0.0.5: anche se già visibile
+            Store.log(this, pendingWhy + ": MG4 Vista davanti in " + Math.max(0, Cam360Activity.resumedAt - pendingOpenAt) + " ms");
             pendingOpenAt = 0;
             return;
         }

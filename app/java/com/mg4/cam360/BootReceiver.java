@@ -19,6 +19,7 @@ public final class BootReceiver extends BroadcastReceiver {
             Store.log(c, "nuova accensione o aggiornamento: riprovo MG4 Vista dopo il crash precedente");
             Store.unblockEngine(c);
         }
-        ReverseService.start(c);
+        ReverseService.start(c, a == null ? "avvio" : a.substring(a.lastIndexOf('.') + 1));
+        Risveglio.schedule(c);
     }
 }

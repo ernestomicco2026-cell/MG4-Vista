@@ -40,12 +40,16 @@ final class Verifiche {
         if (dot == Dotazione.D360) {
             java.util.List<String> off = Original.disabled(c, Original.PKG);
             boolean onlyLease = off.size() == 1 && off.get(0).endsWith("CarBroadcastReceiver") && Original.leaseHeld(c);
-            if (off.isEmpty()) Store.put(c, "verifica.originale", "✓ 360 originale installata, tutto attivo");
-            else if (onlyLease) Store.put(c, "verifica.originale", "✓ 360 originale installata, ricevitore della retromarcia preso da MG4 Vista finché è sana");
-            // 0.0.4: spenta da un'altra app 360 installata = riga neutra (la gestisce lei); ✗ solo senza spiegazione
+            if (off.isEmpty()) Store.put(c, "verifica.originale", "✓ 360 originale installata, tutto attivo: la retromarcia arriva all'originale"
+                    + (ReverseService.running() ? " e MG4 Vista si mette davanti" : ""));
+            else if (onlyLease) Store.put(c, "verifica.originale", "✓ 360 originale installata, ricevitore preso da una versione vecchia di MG4 Vista: lo lascio subito");
+            // 0.0.4: spenta da un'altra app 360 installata = riga neutra (la gestisce lei)
             else if (Convivenza.other(c) != null) Store.put(c, "verifica.originale", "spenta da un'altra app ("
                     + Convivenza.otherLabel(c) + ", " + Convivenza.other(c) + "): la gestisce lei · spenti " + off);
-            else Store.put(c, "verifica.originale", "✗ spenti " + off + " senza un'altra app che lo spieghi: proposta di riaccensione");
+            // 0.0.5: spenta senza spiegazione ma MG4 Vista ascolta la marcia: in R si apre MG4 Vista (✓), proposta di riaccensione
+            else if (ReverseService.running() && Store.takeover(c) && !Store.engineBlocked(c)) Store.put(c, "verifica.originale",
+                    "✓ spenti " + off + " senza un'altra app che lo spieghi, ma MG4 Vista ascolta la marcia: in R si apre lei · proposta di riaccensione");
+            else Store.put(c, "verifica.originale", "✗ spenti " + off + " e nessuno ascolta la marcia: proposta di riaccensione");
         } else if (dot == Dotazione.REAR) {
             java.util.List<String> off = Original.disabled(c, Original.EVS_PKG);
             Store.put(c, "verifica.originale", off.isEmpty() ? "✓ retrocamera originale installata, tutto attivo (MG4 Vista non la tocca)"
@@ -55,6 +59,38 @@ final class Verifiche {
         } else Store.put(c, "verifica.originale", "non disponibile: nessuna app delle telecamere originale");
     }
 
+    /**
+     * 0.0.5: verifica.retromarcia = chi riceve la R adesso. ✓ se arriva a qualcuno (MG4 Vista in ascolto o originale
+     * accesa), neutra se la gestisce un'altra app, ✗ solo se l'originale è spenta e nessuno ascolta la marcia.
+     */
+    static void retromarcia(Context c) {
+        try {
+            int dot = Dotazione.get(c);
+            boolean listening = ReverseService.running() && Store.takeover(c) && !Store.engineBlocked(c) && dot == Dotazione.D360
+                    && !Convivenza.otherOwnsReverse(c);
+            boolean origOn;
+            String what;
+            if (dot == Dotazione.REAR) {
+                origOn = Original.disabled(c, Original.EVS_PKG).isEmpty();
+                what = "retrocamera originale";
+            } else {
+                origOn = Original.installed(c) && !Original.receiverOff(c);
+                what = "360 originale";
+            }
+            String line;
+            if (Convivenza.otherOwnsReverse(c)) line = "altra app " + Convivenza.otherLabel(c) + " (" + Convivenza.other(c) + ")"
+                    + (origOn ? ", " + what + " accesa" : "");
+            else if (listening && origOn) line = "✓ MG4 Vista in ascolto (si mette davanti all'originale) · " + what + " accesa";
+            else if (listening) line = "✓ MG4 Vista in ascolto · " + what + " spenta (proposta di riaccensione)";
+            else if (origOn) line = "✓ " + what + " accesa" + (ReverseService.running() ? " (MG4 Vista non la sostituisce: "
+                    + Convivenza.reverseOpens(c) + ")" : " (servizio di MG4 Vista fermo)");
+            else line = "✗ NESSUNO: " + what + " spenta e MG4 Vista non ascolta la marcia";
+            Store.put(c, "verifica.retromarcia", line);
+        } catch (Throwable e) {
+            Store.put(c, "verifica.retromarcia", "non disponibile: " + e.getClass().getSimpleName());
+        }
+    }
+
     private static void run(Context c, CarData car, String why) {
         Store.log(c, "verifiche (" + why + ")");
         int dot = Dotazione.get(c);
@@ -62,6 +98,8 @@ final class Verifiche {
         originale(c, dot);
         // 0.0.4: riaccensione dell'originale (ultima proposta ed esito)
         Store.put(c, "verifica.riaccensione", Riaccensione.verify(c));
+        // 0.0.5: chi riceve la retromarcia adesso
+        retromarcia(c);
 
         // ripiego: l'originale si può aprire (attività esportata e servizio presenti)
         if (dot == Dotazione.D360) {
