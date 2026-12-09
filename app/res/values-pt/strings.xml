@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Verifique sempre o ambiente à volta do carro</string>
     <string name="w_fallback" formatted="false">Vista das rodas indisponível: câmaras laterais inteiras</string>
+    <string name="b_read" formatted="false">Ler</string>
+    <string name="av_title" formatted="false">Aviso de segurança</string>
+    <string name="av_body" formatted="false">O MG4 Vista é uma app não oficial, em versão ALPHA, não produzida nem aprovada pela MG/SAIC.\n\nAs imagens, as linhas guia, as distâncias e os avisos são apenas uma ajuda à manobra: podem ser imprecisos, chegar atrasados ou faltar por completo.\n\nAntes e durante cada manobra verifique sempre pessoalmente: espelhos, olhar direto, sensores e câmara original do carro.\n\nNão olhe para o ecrã enquanto conduz. O condutor continua a ser o único responsável pela condução e pela segurança rodoviária.\n\nAo usar o MG4 Vista aceita estas condições e isenta o programador de qualquer responsabilidade por danos a pessoas, veículos ou bens resultantes da sua utilização.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">App de teste: pode falhar e ser perigosa. Verifique sempre pessoalmente.</string>
+    <string name="av_accept" formatted="false">Aceito</string>
+    <string name="av_accept_wait">Aceito (%1$d)</string>
+    <string name="av_decline" formatted="false">Não aceito</string>
+    <string name="av_accepted_on">Aceite em %1$s</string>
+    <string name="av_not_accepted" formatted="false">Ainda não aceite: o MG4 Vista não substitui a câmara original</string>
     <string name="rl_title" formatted="false">Câmara original desligada</string>
     <string name="rl_body" formatted="false">A câmara original ficou desligada por uma app que foi removida. Volto a ligá-la?</string>
     <string name="rl_yes" formatted="false">Ligar</string>

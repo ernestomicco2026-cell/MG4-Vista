@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Zawsze sprawdzaj otoczenie auta</string>
     <string name="w_fallback" formatted="false">Widok kół niedostępny: całe kamery boczne</string>
+    <string name="b_read" formatted="false">Czytaj</string>
+    <string name="av_title" formatted="false">Ostrzeżenie dotyczące bezpieczeństwa</string>
+    <string name="av_body" formatted="false">MG4 Vista to nieoficjalna aplikacja w wersji ALPHA, niewyprodukowana ani niezatwierdzona przez MG/SAIC.\n\nObrazy, linie pomocnicze, odległości i ostrzeżenia są tylko pomocą przy manewrowaniu: mogą być niedokładne, opóźnione lub w ogóle się nie pojawić.\n\nPrzed każdym manewrem i w jego trakcie zawsze sprawdzaj sam: lusterka, bezpośrednie spojrzenie, czujniki i oryginalną kamerę auta.\n\nNie patrz na ekran podczas jazdy. Kierowca pozostaje jedynym odpowiedzialnym za prowadzenie i bezpieczeństwo ruchu.\n\nKorzystając z MG4 Vista akceptujesz te warunki i zwalniasz dewelopera z wszelkiej odpowiedzialności za szkody wyrządzone osobom, pojazdom lub mieniu wynikające z jej używania.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">Aplikacja testowa: może się mylić i być niebezpieczna. Zawsze sprawdzaj osobiście.</string>
+    <string name="av_accept" formatted="false">Akceptuję</string>
+    <string name="av_accept_wait">Akceptuję (%1$d)</string>
+    <string name="av_decline" formatted="false">Nie akceptuję</string>
+    <string name="av_accepted_on">Zaakceptowano %1$s</string>
+    <string name="av_not_accepted" formatted="false">Jeszcze nie zaakceptowano: MG4 Vista nie zastępuje oryginalnej kamery</string>
     <string name="rl_title" formatted="false">Oryginalna kamera wyłączona</string>
     <string name="rl_body" formatted="false">Oryginalna kamera została wyłączona przez usuniętą aplikację. Włączyć ją ponownie?</string>
     <string name="rl_yes" formatted="false">Włącz</string>

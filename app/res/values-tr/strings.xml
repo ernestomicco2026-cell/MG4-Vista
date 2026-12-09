@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">DUR</string>
     <string name="st_check" formatted="false">Aracın çevresini her zaman kontrol et</string>
     <string name="w_fallback" formatted="false">Tekerlek görünümü yok: yan kameralar tam</string>
+    <string name="b_read" formatted="false">Oku</string>
+    <string name="av_title" formatted="false">Güvenlik uyarısı</string>
+    <string name="av_body" formatted="false">MG4 Vista, MG/SAIC tarafından yapılmamış veya onaylanmamış, ALPHA sürümünde resmî olmayan bir uygulamadır.\n\nGörüntüler, kılavuz çizgileri, mesafeler ve uyarılar yalnızca manevraya yardımcıdır: hatalı, gecikmeli olabilir ya da hiç görünmeyebilir.\n\nHer manevradan önce ve manevra sırasında her zaman kendin kontrol et: aynalar, doğrudan bakış, sensörler ve aracın orijinal kamerası.\n\nSürüş sırasında ekrana bakma. Sürüşün ve trafik güvenliğinin tek sorumlusu sürücüdür.\n\nMG4 Vista\'yı kullanarak bu koşulları kabul eder ve geliştiriciyi kullanımından doğan kişi, araç veya eşya hasarlarına ilişkin her türlü sorumluluktan muaf tutarsın.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">Test uygulaması: hata yapabilir ve tehlikeli olabilir. Her zaman kendin kontrol et.</string>
+    <string name="av_accept" formatted="false">Kabul ediyorum</string>
+    <string name="av_accept_wait">Kabul ediyorum (%1$d)</string>
+    <string name="av_decline" formatted="false">Kabul etmiyorum</string>
+    <string name="av_accepted_on">Kabul tarihi: %1$s</string>
+    <string name="av_not_accepted" formatted="false">Henüz kabul edilmedi: MG4 Vista orijinal kameranın yerini almaz</string>
     <string name="rl_title" formatted="false">Orijinal kamera kapalı</string>
     <string name="rl_body" formatted="false">Orijinal kamera, kaldırılan bir uygulama tarafından kapalı bırakıldı. Tekrar açayım mı?</string>
     <string name="rl_yes" formatted="false">Aç</string>

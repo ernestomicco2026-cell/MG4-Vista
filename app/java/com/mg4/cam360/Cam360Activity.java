@@ -126,6 +126,24 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         dp = getResources().getDisplayMetrics().density;
         readIntent(getIntent());
         ReverseService.start(this);
+        // 0.0.6: avviso di sicurezza non ancora accettato: MG4 Vista non mostra telecamere. Ad auto ferma in P si
+        // mostra l'avviso; marcia ancora non letta = ferma (primo avvio, servizio non partito: la retromarcia originale funziona da sola). In R o in marcia resta la telecamera originale.
+        if (!Avviso.accepted(this)) {
+            int g = CarState.gear;
+            float sp = CarState.speed;
+            boolean parked = (g == 1 || g == CarData.NONE) && (Float.isNaN(sp) || Math.abs(sp) < 3);
+            Store.put(this, "avviso.sicurezza", "schermata chiesta senza avviso accettato (marcia " + g + "): "
+                    + (parked ? "mostro l'avviso" : "resta la telecamera originale"));
+            if (parked) {
+                startActivity(new Intent(this, AvvisoActivity.class).putExtra(AvvisoActivity.EXTRA_THEN_OPEN, true));
+            } else if (!Dotazione.rearOnly(this) && Original.installed(this)
+                    && (g == CarData.GEAR_REVERSE || Float.isNaN(sp) || Math.abs(sp) < 15)) {
+                // come il servizio: la 360 originale si apre al posto di MG4 Vista solo a passo di manovra (o in R)
+                Original.open(this, originalMode(), "avviso di sicurezza non accettato");
+            }
+            finish();
+            return;
+        }
         current = new java.lang.ref.WeakReference<>(this);
         // mai due cose sulle telecamere: la schermata ha la precedenza su anteprima e sentinella
         if (Sentinella.active()) Sentinella.stop(this, Sentinella.END_SCREEN);
@@ -286,6 +304,8 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         ov.camBars = Store.camBars(this);
         ov.tiresOn = Store.showTires(this);
         ov.steerInvert = Store.steerInvert(this);
+        ov.alphaBadge = L.s(R.string.alpha_badge);   // 0.0.6: striscia ALPHA fissa in alto
+        ov.alphaText = L.s(R.string.alpha_strip);
         root.addView(ov, new FrameLayout.LayoutParams(-1, -1));
         root.addOnLayoutChangeListener((v, l, tp, r, btm, ol, ot, or, ob) -> layoutCards());
         setContentView(root);
@@ -303,20 +323,26 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
      * </ul>
      * Sola retrocamera: scheda dei dati (senza visuali) e retrocamera grande.
      */
+    /** 0.0.6: altezza della striscia ALPHA fissa in alto (dp a 720 px di altezza). */
+    static final int ALPHA_H = 36;
+
     private void layoutCards() {
         int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0) return;
         float u = Math.max(0.5f, h / 720f);
         int m = Math.round(20 * u), gap = Math.round(16 * u), iw = Math.round(INFO_W * u);
         boolean left = Store.controlsLeft(this);
-        int ch = h - 2 * m;
+        // 0.0.6: striscia ALPHA fissa in alto; le schede partono sotto
+        int sh = Math.round(ALPHA_H * u), sTop = Math.round(10 * u), t = sTop + sh + Math.round(10 * u);
+        ov.alphaStrip.set(m, sTop, w - m, sTop + sh);
+        int ch = h - t - m;
         ov.panel.set(0, 0, w, h);
         ov.zoom.setEmpty();
         if (rearOnly) {
             int infoL = left ? m : w - m - iw, camL = left ? m + iw + gap : m;
             int cw = w - 2 * m - gap - iw;
-            ov.info.set(infoL, m, infoL + iw, m + ch);
-            ov.camCard.set(camL, m, camL + cw, m + ch);
+            ov.info.set(infoL, t, infoL + iw, t + ch);
+            ov.camCard.set(camL, t, camL + cw, t + ch);
             ov.birdCard.setEmpty();
             ov.camImage.set(ov.camCard);
             layoutTexture(cw, ch, m);
@@ -328,9 +354,9 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         int infoL = left ? m : w - m - iw;
         int birdL = left ? m + iw + gap : m + cw + gap;
         int camL = left ? m + iw + gap + bw + gap : m;
-        ov.info.set(infoL, m, infoL + iw, m + ch);
-        ov.camCard.set(camL, m, camL + cw, m + ch);
-        ov.birdCard.set(birdL, m, birdL + bw, m + ch);
+        ov.info.set(infoL, t, infoL + iw, t + ch);
+        ov.camCard.set(camL, t, camL + cw, t + ch);
+        ov.birdCard.set(birdL, t, birdL + bw, t + ch);
         int vh = Math.round(cw * AvmEngine.VIEW_H / (float) AvmEngine.VIEW_W);
         surfH = h;
         surfW = w;
@@ -343,10 +369,10 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         birdH = ch;
         birdY = m;
         // immagine della telecamera sullo schermo (ancorata in basso alla scheda)
-        ov.camImage.set(camL, m + ch - vh, camL + cw, m + ch);
+        ov.camImage.set(camL, t + ch - vh, camL + cw, t + ch);
         // vista "Ruote": 2×2 in tutta la scheda della telecamera (la scelta delle visuali è nella scheda dei dati)
-        float in = 10 * u, g = 10 * u, top = m + in;
-        float tw = (cw - 2 * in - g) / 2f, th = (m + ch - in - top - g) / 2f;
+        float in = 10 * u, g = 10 * u, top = t + in;
+        float tw = (cw - 2 * in - g) / 2f, th = (t + ch - in - top - g) / 2f;
         float[] wt = new float[16];
         for (int i = 0; i < 4; i++) {
             float l = camL + in + (i % 2) * (tw + g), tp = top + (i / 2) * (th + g);

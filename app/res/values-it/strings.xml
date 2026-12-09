@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Controlla sempre l\'ambiente intorno all\'auto</string>
     <string name="w_fallback" formatted="false">Vista ruote non disponibile: telecamere laterali intere</string>
+    <string name="b_read" formatted="false">Leggi</string>
+    <string name="av_title" formatted="false">Avviso di sicurezza</string>
+    <string name="av_body" formatted="false">MG4 Vista è un\'app non ufficiale, in versione ALPHA, non prodotta né approvata da MG/SAIC.\n\nLe immagini, le linee guida, le distanze e gli avvisi sono solo un aiuto alla manovra: possono essere imprecisi, in ritardo o mancare del tutto.\n\nPrima e durante ogni manovra controlla sempre di persona: specchietti, sguardo diretto, sensori e telecamera originale dell\'auto.\n\nNon guardare lo schermo mentre guidi. Il conducente resta l\'unico responsabile della guida e della sicurezza della circolazione.\n\nUsando MG4 Vista accetti queste condizioni e sollevi lo sviluppatore da ogni responsabilità per danni a persone, veicoli o cose derivanti dal suo uso.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">App di prova: può sbagliare ed essere pericolosa. Controlla sempre di persona.</string>
+    <string name="av_accept" formatted="false">Accetto</string>
+    <string name="av_accept_wait">Accetto (%1$d)</string>
+    <string name="av_decline" formatted="false">Non accetto</string>
+    <string name="av_accepted_on">Accettato il %1$s</string>
+    <string name="av_not_accepted" formatted="false">Non ancora accettato: MG4 Vista non sostituisce la telecamera originale</string>
     <string name="rl_title" formatted="false">Telecamera originale spenta</string>
     <string name="rl_body" formatted="false">La telecamera originale è rimasta spenta da un\'app che è stata tolta. La riaccendo?</string>
     <string name="rl_yes" formatted="false">Riaccendi</string>

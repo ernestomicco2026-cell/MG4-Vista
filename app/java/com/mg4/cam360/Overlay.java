@@ -43,6 +43,10 @@ final class Overlay extends View {
     final RectF camCard = new RectF(), birdCard = new RectF(), panel = new RectF(), info = new RectF(), zoom = new RectF();
     /** Immagine della telecamera (può uscire in alto dalla scheda: lì la copre il fondo). */
     final RectF camImage = new RectF();
+    /** 0.0.6: striscia fissa in alto «ALPHA · può essere pericolosa» (testi dalle risorse, in 8 lingue). */
+    final RectF alphaStrip = new RectF();
+    String alphaBadge, alphaText;
+    private final Paint alphaPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** Riquadri della vista "Ruote": anteriore sinistra, anteriore destra, posteriore sinistra, posteriore destra. */
     final RectF[] wheelTile = {new RectF(), new RectF(), new RectF(), new RectF()};
     /** Area dei comandi: la telecamera, oppure tutto lo schermo in "Dall'alto". */
@@ -157,6 +161,59 @@ final class Overlay extends View {
         drawCamUi(c, u);
         drawInfoCard(c, u);
         if (message != null) drawMessage(c, message, u);
+        drawAlphaStrip(c, u);   // 0.0.6: sempre sopra a tutto
+    }
+
+    /** 0.0.6: striscia ALPHA fissa in cima alla schermata (ambra: avviso, non errore). */
+    private void drawAlphaStrip(Canvas c, float u) {
+        if (alphaStrip.isEmpty() || alphaText == null || alphaBadge == null) return;
+        RectF s = alphaStrip;
+        float rad = 10 * u;
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF3A2A08);
+        c.drawRoundRect(s, rad, rad, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, 1.5f * u));
+        p.setColor(0xFFC98A12);
+        c.drawRoundRect(s, rad, rad, p);
+        p.setStyle(Paint.Style.FILL);
+        float cy = s.centerY(), x = s.left + 12 * u;
+        // pastiglia «ALPHA»
+        alphaPaint.setTypeface(medium);
+        alphaPaint.setTextAlign(Paint.Align.LEFT);
+        alphaPaint.setTextSize(15 * u);
+        float bw = alphaPaint.measureText(alphaBadge) + 18 * u, bh = s.height() - 12 * u;
+        tmp.set(x, cy - bh / 2, x + bw, cy + bh / 2);
+        p.setColor(0xFFFFB020);
+        c.drawRoundRect(tmp, 6 * u, 6 * u, p);
+        alphaPaint.setColor(0xFF2A1A00);
+        float base = cy - (alphaPaint.descent() + alphaPaint.ascent()) / 2;
+        c.drawText(alphaBadge, x + 9 * u, base, alphaPaint);
+        x += bw + 12 * u;
+        // triangolo di attenzione
+        float th = bh * 0.8f;
+        path.reset();
+        path.moveTo(x + th / 2, cy - th / 2);
+        path.lineTo(x + th, cy + th / 2);
+        path.lineTo(x, cy + th / 2);
+        path.close();
+        p.setColor(0xFFFFD27A);
+        c.drawPath(path, p);
+        p.setColor(0xFF3A2A08);
+        c.drawRect(x + th / 2 - 1.2f * u, cy - th * 0.18f, x + th / 2 + 1.2f * u, cy + th * 0.2f, p);
+        c.drawRect(x + th / 2 - 1.2f * u, cy + th * 0.28f, x + th / 2 + 1.2f * u, cy + th * 0.4f, p);
+        x += th + 10 * u;
+        // testo: si rimpicciolisce se non entra (lingue lunghe), mai tagliato
+        alphaPaint.setTypeface(regular);
+        alphaPaint.setColor(0xFFFFD27A);
+        float size = 16 * u, room = s.right - 12 * u - x;
+        alphaPaint.setTextSize(size);
+        while (alphaPaint.measureText(alphaText) > room && size > 10 * u) {
+            size -= 0.5f * u;
+            alphaPaint.setTextSize(size);
+        }
+        base = cy - (alphaPaint.descent() + alphaPaint.ascent()) / 2;
+        c.drawText(alphaText, x, base, alphaPaint);
     }
 
     /** Angoli arrotondati delle schede (le immagini del motore sono rettangolari): si coprono col colore di fondo. */
@@ -681,9 +738,12 @@ final class Overlay extends View {
      */
     private void drawRearGuides(Canvas c, float u) {
         if (camImage.width() <= 0) return;
-        float a = Float.isNaN(angle) ? 0f : angle * (steerInvert ? -1f : 1f);
-        // raggio di curvatura dal volante (rapporto di sterzo ~15,8, passo 2,69 m), segno: a destra positivo
-        float wheel = (float) Math.toRadians(a / 15.8f);
+        // 0.0.6: stessa regola di Geometry (volante a sinistra positivo). Qui x è positivo verso la DESTRA
+        // dell'immagine, che nella retrocamera (immagine a specchio, come uno specchietto) è la destra dell'auto. In
+        // retromarcia con il volante a sinistra il posteriore va verso sinistra: centro di rotazione a sinistra, quindi
+        // angolo alle ruote negativo in questo disegno. Rapporto di sterzo ~15,8, passo 2,69 m.
+        float left = Geometry.leftDeg(angle, steerInvert);
+        float wheel = Float.isNaN(left) ? 0f : (float) -Math.toRadians(left / 15.8f);
         float halfW = 0.92f;   // metà larghezza dell'auto (m)
         c.save();
         c.clipRect(camCard);

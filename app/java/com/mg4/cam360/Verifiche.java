@@ -100,6 +100,8 @@ final class Verifiche {
         Store.put(c, "verifica.riaccensione", Riaccensione.verify(c));
         // 0.0.5: chi riceve la retromarcia adesso
         retromarcia(c);
+        // 0.0.6: avviso di sicurezza
+        Avviso.check(c);
 
         // ripiego: l'originale si può aprire (attività esportata e servizio presenti)
         if (dot == Dotazione.D360) {

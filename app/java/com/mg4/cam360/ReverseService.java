@@ -72,6 +72,7 @@ public final class ReverseService extends Service {
         @Override
         public void onReceive(Context c, Intent i) {
             Original.release(c, "spegnimento (" + i.getAction() + ")");
+            Sterzo.newTrip();   // 0.0.6: la prova del verso dello sterzo si rifà al prossimo viaggio
         }
     };
 
@@ -107,6 +108,7 @@ public final class ReverseService extends Service {
         super.onCreate();
         instance = this;
         startedAt = System.currentTimeMillis();
+        Sterzo.newTrip();
         L.init(this, Store.language(this));
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("retro", L.s(R.string.app_name), NotificationManager.IMPORTANCE_MIN));
@@ -248,8 +250,9 @@ public final class ReverseService extends Service {
         }
         health(recheck);
         recheck = false;
+        // 0.0.6: senza l'avviso di sicurezza accettato MG4 Vista non si mette davanti a niente (resta l'originale)
         boolean active = Store.takeover(this) && !Store.engineBlocked(this) && originalInstalled && Dotazione.is360(this)
-                && !Convivenza.otherOwnsReverse(this);
+                && !Convivenza.otherOwnsReverse(this) && Avviso.accepted(this);
         watchdog(now);
         if (!car.ready()) return;
         int gear = car.getInt(CarData.GEAR);
@@ -309,6 +312,8 @@ public final class ReverseService extends Service {
         }
         // la freccia si segue sempre, così dopo una retromarcia non si apre per una freccia già accesa
         int lamp = car.getInt(CarData.TURN_LAMP);
+        // 0.0.6: prova del verso dello sterzo, una volta per viaggio (solo lettura)
+        if ((lamp == 1 || lamp == 2) && !Sterzo.checked()) Sterzo.check(this, lamp, car.getFloat(CarData.WHEEL_ANGLE));
         if (lamp != CarData.NONE && lamp != lastLamp) {
             if (active && Store.turnSignal(this) && slow && gear != CarData.GEAR_REVERSE && !Anteprima.busy()) {
                 if (lamp == 1) open(Cam360Activity.VIEW_LEFT, "freccia sinistra");
@@ -320,7 +325,7 @@ public final class ReverseService extends Service {
         if (gear == 1) {
             if (parkedAt == 0) parkedAt = now;
         } else parkedAt = 0;
-        if (tick % 4 == 0) Dashcam.control(this, gear, speed, parkedAt == 0 ? 0 : now - parkedAt);
+        if (tick % 4 == 0 && Avviso.accepted(this)) Dashcam.control(this, gear, speed, parkedAt == 0 ? 0 : now - parkedAt);
         if (tick % 4 == 2 && Dashcam.running()) {
             int crash = car.getInt(CarData.CRASH);
             if (crash != CarData.NONE && lastCrash != CarData.NONE && crash != lastCrash && crash != 0) Dashcam.saveEvent(this, "urto");
@@ -384,7 +389,8 @@ public final class ReverseService extends Service {
      * oppure quando lo chiedono le impostazioni (dopo 2 secondi, il tempo di chiudere la schermata).
      */
     private void autoTest(int gear, float speed) {
-        boolean parked = gear == 1 && (Float.isNaN(speed) || Math.abs(speed) < 0.5f) && !Cam360Activity.visible
+        // 0.0.6: senza l'avviso accettato MG4 Vista non tocca le telecamere, neanche per il test in P
+        boolean parked = Avviso.accepted(this) && gear == 1 && (Float.isNaN(speed) || Math.abs(speed) < 0.5f) && !Cam360Activity.visible
                 && !Sentinella.active() && !Anteprima.busy();
         long now = System.currentTimeMillis();
         if (!parked) {

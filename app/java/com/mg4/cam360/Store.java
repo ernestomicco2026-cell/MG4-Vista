@@ -32,7 +32,7 @@ final class Store {
     private static volatile SharedPreferences prefs;
 
     /** Preferenze in cache: il servizio le legge 8 volte al secondo. */
-    private static SharedPreferences sp(Context c) {
+    static SharedPreferences sp(Context c) {
         SharedPreferences p = prefs;
         if (p == null) {
             p = c.getApplicationContext().createDeviceProtectedStorageContext()
@@ -463,6 +463,8 @@ final class Store {
         sb.append("retrocamera originale: ").append(Original.describeEvs(c)).append('\n');
         sb.append("stato originale: ").append(Original.status(c)).append('\n');
         sb.append("retromarcia apre: ").append(Convivenza.reverseOpens(c)).append('\n');
+        sb.append("sterzo: ").append(Sterzo.describe(c)).append('\n');
+        sb.append("avviso di sicurezza: ").append(Avviso.describe(c)).append('\n');
         sb.append("motore: ").append(engineBlocked(c) ? "BLOCCATO (" + engineError(c) + ")" : "ok")
                 .append(", ultimo avvio riuscito: ").append(engineOk(c)).append('\n');
         sb.append("colore auto: ").append(carColor(c)).append(" (codice ").append(CarLook.colorCode()).append(")\n");

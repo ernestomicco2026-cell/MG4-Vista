@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Vérifie toujours les abords de la voiture</string>
     <string name="w_fallback" formatted="false">Vue des roues indisponible : caméras latérales entières</string>
+    <string name="b_read" formatted="false">Lire</string>
+    <string name="av_title" formatted="false">Avertissement de sécurité</string>
+    <string name="av_body" formatted="false">MG4 Vista est une app non officielle, en version ALPHA, ni produite ni approuvée par MG/SAIC.\n\nLes images, les lignes de guidage, les distances et les alertes ne sont qu\'une aide à la manœuvre : elles peuvent être imprécises, en retard ou absentes.\n\nAvant et pendant chaque manœuvre, vérifie toujours toi-même : rétroviseurs, regard direct, capteurs et caméra d\'origine de la voiture.\n\nNe regarde pas l\'écran en conduisant. Le conducteur reste seul responsable de la conduite et de la sécurité routière.\n\nEn utilisant MG4 Vista, tu acceptes ces conditions et dégages le développeur de toute responsabilité pour les dommages aux personnes, aux véhicules ou aux biens résultant de son utilisation.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">App de test : elle peut se tromper et être dangereuse. Vérifie toujours toi-même.</string>
+    <string name="av_accept" formatted="false">J\'accepte</string>
+    <string name="av_accept_wait">J\'accepte (%1$d)</string>
+    <string name="av_decline" formatted="false">Je n\'accepte pas</string>
+    <string name="av_accepted_on">Accepté le %1$s</string>
+    <string name="av_not_accepted" formatted="false">Pas encore accepté : MG4 Vista ne remplace pas la caméra d\'origine</string>
     <string name="rl_title" formatted="false">Caméra d\'origine éteinte</string>
     <string name="rl_body" formatted="false">La caméra d\'origine est restée éteinte par une app qui a été supprimée. Je la rallume ?</string>
     <string name="rl_yes" formatted="false">Rallumer</string>

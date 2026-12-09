@@ -7,8 +7,18 @@
 <i>Your MG4 cameras with the MG4 apps look</i>
 </p>
 
+> 🛑 **Avviso di sicurezza.** MG4 Vista è un'app non ufficiale, ALPHA, non prodotta né approvata da MG/SAIC. Immagini,
+> linee e distanze sono solo un aiuto: possono sbagliare, arrivare in ritardo o mancare. Controlla sempre di persona
+> (specchietti, sguardo, sensori, telecamera originale) e non guardare lo schermo mentre guidi: il conducente resta
+> l'unico responsabile. Al primo avvio l'app chiede di accettare questo avviso; finché non lo accetti, in retromarcia
+> resta la telecamera originale.
+> · **Safety notice.** MG4 Vista is an unofficial ALPHA app, not made or approved by MG/SAIC. Images, lines and
+> distances are only an aid: they may be wrong, late or missing. Always check for yourself (mirrors, looking, sensors,
+> original camera) and do not look at the screen while driving: the driver remains solely responsible. On first launch
+> the app asks you to accept this notice; until you do, reverse keeps showing the original camera.
+
 <p align="center">
-<a href="releases/MG4-Vista-0.0.5.apk"><img alt="Scarica / Download 0.0.5 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.5%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
+<a href="releases/MG4-Vista-0.0.6.apk"><img alt="Scarica / Download 0.0.6 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.6%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -91,8 +101,8 @@ permette una di queste cose, la sentinella non compare.
 
 ### Installazione
 
-Scarica `MG4-Vista-0.0.5.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
-con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.5.apk`). Si installa sopra le versioni di prova
+Scarica `MG4-Vista-0.0.6.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
+con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.6.apk`). Si installa sopra le versioni di prova
 «MG4 360» già in auto, senza disinstallarle.
 
 ### Aggiornamenti
@@ -128,6 +138,18 @@ già un aiuto. Grazie!
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.0.6 (ALPHA)
+
+- Linee di traiettoria dal lato giusto: sulle MG4 l'angolo del volante è positivo a sinistra e negativo a destra, e le
+  linee piegavano al contrario. Corretto in tutte le viste (dall'alto, ruote, retrocamera).
+- Chi aveva acceso «Inverti lo sterzo» per raddrizzarle se lo ritrova spento una volta, da solo. L'opzione resta.
+- Una prova per viaggio, solo lettura: con la freccia accesa e il volante girato, l'app controlla che il verso sia
+  quello delle MG4 e lo scrive nel log.
+- Avviso di sicurezza al primo avvio, da accettare. Finché non lo accetti MG4 Vista non si mette davanti in retromarcia
+  e resta la telecamera originale. Si rilegge da Impostazioni → Sistema.
+- Striscia ALPHA fissa in alto nella schermata delle telecamere: ricorda che è un'app di prova e che può essere
+  pericolosa. La stessa striscia è in cima all'avviso di sicurezza al primo avvio.
 
 #### 0.0.5 (ALPHA)
 
@@ -219,8 +241,8 @@ on. If the car does not allow one of these things, the sentry does not show up.
 
 ### Installation
 
-Download `MG4-Vista-0.0.5.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
-the car's file manager, or `adb install -r MG4-Vista-0.0.5.apk`). It installs over the “MG4 360” test versions already
+Download `MG4-Vista-0.0.6.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
+the car's file manager, or `adb install -r MG4-Vista-0.0.6.apk`). It installs over the “MG4 360” test versions already
 in the car, without uninstalling them.
 
 ### Updates
@@ -253,6 +275,18 @@ amount**: even **€2** helps to keep testing new versions in the car. A star or
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.0.6 (ALPHA)
+
+- Trajectory lines on the correct side: on MG4 cars the steering angle is positive to the left and negative to the
+  right, and the lines bent the wrong way. Fixed in every view (top, wheels, rear camera).
+- If you had turned on “Invert steering” to straighten them, it is switched off once, automatically. The option stays.
+- One read-only check per trip: with the indicator on and the wheel turned, the app checks the direction matches the
+  MG4 one and writes it to the log.
+- Safety notice on first launch, to be accepted. Until you accept it, MG4 Vista does not take over in reverse and the
+  original camera stays. You can read it again in Settings → System.
+- Fixed ALPHA strip at the top of the camera screen: a reminder that this is a test app and may be dangerous. The same
+  strip sits at the top of the safety notice on first launch.
 
 #### 0.0.5 (ALPHA)
 

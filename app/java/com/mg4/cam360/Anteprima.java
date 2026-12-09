@@ -145,6 +145,10 @@ public final class Anteprima extends Service {
     static int show(Context c, int side, Surface surface, int w, int h) {
         if (side != LATO_SINISTRO && side != LATO_DESTRO) return E_LATO;
         if (surface == null || !surface.isValid() || w <= 0 || h <= 0) return E_SUPERFICIE;
+        if (!Avviso.accepted(c)) {   // 0.0.6: avviso di sicurezza non accettato: niente anteprima, resta l'originale
+            log(c, "rifiutata: avviso di sicurezza non ancora accettato");
+            return E_NON_DISPONIBILE;
+        }
         String b = blocker(c);
         if (b != null) {
             log(c, "rifiutata: " + b);

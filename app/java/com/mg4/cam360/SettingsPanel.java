@@ -634,6 +634,16 @@ final class SettingsPanel extends FrameLayout {
 
         col.addView(label(c, L.s(R.string.h_diag)), top(34));
         LinearLayout card = card(c);
+        // 0.0.6: avviso di sicurezza, da rileggere, con la data di accettazione
+        card.addView(row(c, L.s(R.string.av_title), Avviso.accepted(c) ? L.f(R.string.av_accepted_on, Avviso.acceptedOn(c))
+                : L.s(R.string.av_not_accepted), button(c, L.s(R.string.b_read), v -> {
+                    try {
+                        c.startActivity(new android.content.Intent(c, AvvisoActivity.class).putExtra(AvvisoActivity.EXTRA_READ, true)
+                                .putExtra(AvvisoActivity.EXTRA_THEN_OPEN, true)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Throwable ignored) {
+                    }
+                }), false));
         card.addView(row(c, L.s(R.string.s_test), L.s(R.string.s_test_sub), button(c, L.s(R.string.b_start), v -> host.runTest()), false));
         final TextView[] diagSub = new TextView[1];
         LinearLayout diagRow = row(c, L.s(R.string.s_diag), "", button(c, L.s(R.string.b_send), v -> {

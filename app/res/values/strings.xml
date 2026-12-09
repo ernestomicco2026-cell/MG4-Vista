@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Always check the surroundings of the car</string>
     <string name="w_fallback" formatted="false">Wheel view not available: full side cameras</string>
+    <string name="b_read" formatted="false">Read</string>
+    <string name="av_title" formatted="false">Safety notice</string>
+    <string name="av_body" formatted="false">MG4 Vista is an unofficial app, in ALPHA version, not made or approved by MG/SAIC.\n\nThe images, guide lines, distances and warnings are only a manoeuvring aid: they may be inaccurate, late or missing altogether.\n\nBefore and during every manoeuvre always check for yourself: mirrors, looking directly, sensors and the car\'s original camera.\n\nDo not look at the screen while driving. The driver remains solely responsible for driving and road safety.\n\nBy using MG4 Vista you accept these conditions and release the developer from all liability for damage to people, vehicles or property arising from its use.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">Test app: it may be wrong and could be dangerous. Always check for yourself.</string>
+    <string name="av_accept" formatted="false">I accept</string>
+    <string name="av_accept_wait">I accept (%1$d)</string>
+    <string name="av_decline" formatted="false">I do not accept</string>
+    <string name="av_accepted_on">Accepted on %1$s</string>
+    <string name="av_not_accepted" formatted="false">Not accepted yet: MG4 Vista does not replace the original camera</string>
     <string name="rl_title" formatted="false">Original camera switched off</string>
     <string name="rl_body" formatted="false">The original camera was left switched off by an app that has been removed. Shall I switch it back on?</string>
     <string name="rl_yes" formatted="false">Switch on</string>

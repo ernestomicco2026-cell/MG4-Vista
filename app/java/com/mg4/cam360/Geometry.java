@@ -66,12 +66,29 @@ final class Geometry {
         out.set(l, cy - h / 2, l + w, cy + h / 2);
     }
 
-    /** Curvatura (1/mm, positiva verso sinistra) dall'angolo del volante in gradi. */
+    /**
+     * 0.0.6: verso dello sterzo, in un punto solo per tutto il codice. Sulle MG4 la proprietà WHEEL_ANGLE (559945059,
+     * ±517°) è positiva con il volante a SINISTRA e negativa a destra (log dell'08/12 14:12:41: «sterzo -219°, freccia
+     * 2» = freccia destra, angolo negativo). È il contrario della convenzione di Android che la 0.0.5 dava per
+     * scontata: per questo le traiettorie erano specchiate. «Inverti lo sterzo» (spento di serie) resta per un firmware
+     * che avesse il verso opposto.
+     *
+     * @return +1 con il verso delle MG4, -1 con «Inverti lo sterzo»
+     */
+    static float wheelSign(boolean invert) {
+        return invert ? -1f : 1f;
+    }
+
+    /** Angolo del volante con la regola unica: positivo = volante a sinistra (NaN se non c'è). */
+    static float leftDeg(float wheelDeg, boolean invert) {
+        return Float.isNaN(wheelDeg) ? Float.NaN : wheelDeg * wheelSign(invert);
+    }
+
+    /** Curvatura (1/mm, positiva verso sinistra) dall'angolo del volante in gradi, letto dall'auto. */
     static float curvature(float wheelDeg, boolean invert) {
-        if (Float.isNaN(wheelDeg)) return 0f;
-        float d = wheelDeg / STEER_RATIO;
-        // convenzione Android: sterzo a sinistra negativo
-        if (!invert) d = -d;
+        float left = leftDeg(wheelDeg, invert);
+        if (Float.isNaN(left)) return 0f;
+        float d = left / STEER_RATIO;   // gradi alle ruote, positivi verso sinistra
         d = Math.max(-MAX_WHEEL_DEG, Math.min(MAX_WHEEL_DEG, d));
         if (Math.abs(d) < 0.2f) return 0f;
         return (float) Math.tan(Math.toRadians(d)) / WHEELBASE;

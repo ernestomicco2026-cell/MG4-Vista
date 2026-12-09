@@ -33,6 +33,7 @@ class Auto:
         self.davanti = "home"
         self.log = []
         self.proposta = False            # 0.0.4: finestra «Riaccendi / Non ora» da mostrare
+        self.avviso = True               # 0.0.6: avviso di sicurezza accettato (False = mai accettato o «Non accetto»)
 
     # ---------------------------------------------------------------- Original
     def take(self):
@@ -114,6 +115,8 @@ class Auto:
             return self.davanti
         if self.motore_bloccato or self.altra_app:
             return self.davanti
+        if not self.avviso:                          # 0.0.6: «active» chiede l'avviso accettato: resta l'originale
+            return self.davanti
         # ReverseService.open(): la schermata di MG4 Vista
         self.sessione = 1
         if schermata == "sana":
@@ -150,6 +153,8 @@ class Auto:
     def tasto_360(self):
         """Launcher MG4 (dalla 1.0.9): apre MG4 Vista se c'è; se dopo 3 s non è davanti, l'originale."""
         if self.launcher and self.vista_installata and self.main_vivo and not self.motore_bloccato and not self.altra_app:
+            if not self.avviso:                      # 0.0.6: Cam360Activity in P mostra l'avviso, non le telecamere
+                return "avviso"
             return "MG4 Vista"
         return "originale"                           # l'attività dell'originale si apre esplicitamente
 
@@ -287,7 +292,19 @@ def main():
     def chiusa_a_forza():
         a = Auto(launcher=False); a.boot(); a.chiusura_a_forza(); return a
 
+    def avviso_mai_accettato():
+        a = Auto(); a.avviso = False; a.boot(); return a
+
+    def avviso_non_accetto():
+        a = Auto(); a.avviso = False; a.boot(); a.tasto_360(); a.spegnimento(); a.boot(); return a
+
+    def avviso_accettato_dopo():
+        a = Auto(); a.avviso = False; a.boot(); a.retromarcia(); a.avviso = True; return a
+
     righe = [
+        scenario("0.0.6 avviso di sicurezza non ancora accettato", avviso_mai_accettato, "originale", "avviso"),
+        scenario("0.0.6 «Non accetto», poi riaccensione", avviso_non_accetto, "originale", "avviso"),
+        scenario("0.0.6 avviso accettato dopo una retromarcia", avviso_accettato_dopo, "MG4 Vista", "MG4 Vista"),
         scenario("MG4 Vista sana", sana, "MG4 Vista", "MG4 Vista"),
         scenario("crash Java durante la retromarcia, poi R", crash_java, "MG4 Vista", "MG4 Vista"),
         scenario("crash nativo del motore, poi R", crash_nativo, "originale", "originale"),

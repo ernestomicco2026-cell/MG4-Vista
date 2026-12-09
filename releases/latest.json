@@ -1,8 +1,8 @@
 {
-  "version": "0.0.5",
-  "versionCode": 19,
-  "apk": "releases/MG4-Vista-0.0.5.apk",
-  "size": 2705836,
-  "sha256": "362e59c5424ec0bdf4b2590622827e5339fcc1306123c46dfdd01614bc38dd1b",
-  "notes": "ALPHA. Retromarcia sempre con una telecamera: MG4 Vista non spegne più la retromarcia della 360 originale e si mette davanti a lei. Servizio che riparte anche dopo la sospensione; aggiornamento da dentro l'app corretto."
+  "version": "0.0.6",
+  "versionCode": 20,
+  "apk": "releases/MG4-Vista-0.0.6.apk",
+  "size": 2722220,
+  "sha256": "990de1082f6dd9b38750bae38925f6fb1c032cfde265b651e692e63768eff8da",
+  "notes": "ALPHA. Linee della traiettoria dal lato giusto (sulle MG4 il volante a sinistra è positivo); «Inverti lo sterzo» si azzera una volta. Avviso di sicurezza da accettare al primo avvio: finché non lo accetti resta la telecamera originale. Striscia ALPHA fissa in alto."
 }

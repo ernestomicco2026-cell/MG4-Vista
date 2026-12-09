@@ -21,6 +21,16 @@
     <string name="st_stop" formatted="false">STOP</string>
     <string name="st_check" formatted="false">Comprueba siempre el entorno del coche</string>
     <string name="w_fallback" formatted="false">Vista de ruedas no disponible: cámaras laterales completas</string>
+    <string name="b_read" formatted="false">Leer</string>
+    <string name="av_title" formatted="false">Aviso de seguridad</string>
+    <string name="av_body" formatted="false">MG4 Vista es una app no oficial, en versión ALPHA, no fabricada ni aprobada por MG/SAIC.\n\nLas imágenes, las líneas guía, las distancias y los avisos son solo una ayuda a la maniobra: pueden ser imprecisos, llegar tarde o faltar por completo.\n\nAntes y durante cada maniobra comprueba siempre por ti mismo: retrovisores, mirada directa, sensores y cámara original del coche.\n\nNo mires la pantalla mientras conduces. El conductor sigue siendo el único responsable de la conducción y de la seguridad vial.\n\nAl usar MG4 Vista aceptas estas condiciones y eximes al desarrollador de toda responsabilidad por daños a personas, vehículos o cosas derivados de su uso.</string>
+    <string name="alpha_badge" formatted="false">ALPHA</string>
+    <string name="alpha_strip" formatted="false">App de prueba: puede fallar y ser peligrosa. Comprueba siempre por ti mismo.</string>
+    <string name="av_accept" formatted="false">Acepto</string>
+    <string name="av_accept_wait">Acepto (%1$d)</string>
+    <string name="av_decline" formatted="false">No acepto</string>
+    <string name="av_accepted_on">Aceptado el %1$s</string>
+    <string name="av_not_accepted" formatted="false">Aún no aceptado: MG4 Vista no sustituye la cámara original</string>
     <string name="rl_title" formatted="false">Cámara original apagada</string>
     <string name="rl_body" formatted="false">La cámara original quedó apagada por una app que se ha quitado. ¿La vuelvo a encender?</string>
     <string name="rl_yes" formatted="false">Encender</string>

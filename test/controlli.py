@@ -97,6 +97,40 @@ ok("telecamere usate da una cosa alla volta (schermata, anteprima, sentinella, d
 arch = [v for p2, v in src.items() if p2.endswith("/Archivio.java")][0]
 ok("la registrazione continua cancella solo i suoi spezzoni, mai gli eventi", 'nm.endsWith("_marcia.mp4")' in arch)
 
+# 8c. 0.0.6 avviso di sicurezza: senza accettazione MG4 Vista non sostituisce mai l'originale
+def S(name):
+    return next((v for k, v in src.items() if k.endswith("/" + name)), "")
+man = open(os.path.join(ROOT, "app/AndroidManifest.xml"), encoding="utf-8").read()
+gates = {
+    "ReverseService (retromarcia, freccia)": "Avviso.accepted(this);" in S("ReverseService.java")
+    and "&& Avviso.accepted(this);" in S("ReverseService.java").replace("\n", " ").replace("  ", " "),
+    "ReverseService (dashcam)": "Avviso.accepted(this)) Dashcam.control" in S("ReverseService.java"),
+    "Anteprima": "if (!Avviso.accepted(c))" in S("Anteprima.java"),
+    "Cam360Activity (tasto 360, apertura)": "if (!Avviso.accepted(this))" in S("Cam360Activity.java"),
+    "AvvisoActivity nel manifest": 'android:name=".AvvisoActivity"' in man,
+}
+ok("avviso di sicurezza controllato in tutti gli ingressi", all(gates.values()),
+   ", ".join(k for k, v in gates.items() if not v))
+ok("testo dell'avviso solo nelle risorse (8 lingue)", "av_body" in first and "Avviso di sicurezza" not in S("AvvisoActivity.java"))
+
+# 8d. 0.0.6 sterzo: un'unica regola del verso (Geometry.wheelSign), nessun altro segno sparso
+users = [os.path.basename(p) for p, s in src.items() if "steerInvert" in s or "WHEEL_ANGLE" in s]
+raw = [os.path.basename(p) for p, s in src.items()
+       if re.search(r"steerInvert\s*\?", s) or re.search(r"angle\s*\*\s*-1", s)]
+ok("sterzo: verso deciso solo da Geometry.wheelSign", not raw and "wheelSign" in S("Geometry.java"),
+   "segno a mano in: " + ", ".join(raw) if raw else "usato in " + ", ".join(sorted(set(users))))
+
+# 8e. 0.0.6 linee del motore 360 (quelle dell'originale): angolo passato come fa l'app originale
+# (AVMActivity$AVMRenderer: -angolo per le viste 8/9 e 256/257, +angolo per le raddrizzate 16/17, valore grezzo di 559945059)
+cam = S("Cam360Activity.java")
+ok("linee del motore 360 come l'originale (segno dell'angolo invariato)",
+   cam.count("engine.angle(-a);") == 2 and cam.count("engine.angle(a);") == 1 and "steerInvert" not in cam.split("engine.angle(a);")[0][-400:])
+
+# 8f. 0.0.6 striscia ALPHA: fissa nella schermata, in cima all'avviso solo al primo avvio, testi nelle risorse
+ok("striscia ALPHA fissa in alto e nell'avviso (testi in 8 lingue)",
+   "alpha_strip" in first and "drawAlphaStrip(c, u);" in S("Overlay.java") and "R.string.alpha_strip" in S("Cam360Activity.java")
+   and "if (!read) card.addView(alphaStrip()" in S("AvvisoActivity.java"))
+
 # 9. APK: niente librerie SAIC/ArcSoft, niente chiavi in chiaro
 import glob
 _apks = sorted(glob.glob(os.path.join(ROOT, "build/MG4-Vista-*.apk")), key=os.path.getmtime)
