@@ -20,6 +20,7 @@ public final class VistaApp extends Application {
                 Context c = getApplicationContext();
                 Store.put(c, "360.ripiego", "crash di MG4 Vista (" + e.getClass().getSimpleName() + " in " + t.getName() + ")");
                 Original.release(c, "crash");
+                Motore.end(c, null);   // 0.0.7: un crash Java ha la sua regola (2 in 10 minuti), non vale come crash del motore
                 // due crash in 10 minuti: MG4 Vista si ferma fino alla prossima accensione (in retromarcia l'originale)
                 if (Store.noteCrash(c) >= 2) Store.blockEngine(c, "arresto ripetuto di MG4 Vista (" + e.getClass().getSimpleName() + ")");
                 // 0.0.2: l'originale non si apre da qui (le telecamere sono ancora di questo processo e la troverebbe

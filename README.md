@@ -18,7 +18,7 @@
 > the app asks you to accept this notice; until you do, reverse keeps showing the original camera.
 
 <p align="center">
-<a href="releases/MG4-Vista-0.0.6.apk"><img alt="Scarica / Download 0.0.6 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.6%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
+<a href="releases/MG4-Vista-0.0.7.apk"><img alt="Scarica / Download 0.0.7 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.7%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -101,8 +101,8 @@ permette una di queste cose, la sentinella non compare.
 
 ### Installazione
 
-Scarica `MG4-Vista-0.0.6.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
-con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.6.apk`). Si installa sopra le versioni di prova
+Scarica `MG4-Vista-0.0.7.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
+con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.7.apk`). Si installa sopra le versioni di prova
 «MG4 360» già in auto, senza disinstallarle.
 
 ### Aggiornamenti
@@ -138,6 +138,18 @@ già un aiuto. Grazie!
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.0.7 (ALPHA)
+
+- Il motore della 360 non si blocca più da solo per un avvio interrotto senza crash (schermata chiusa subito, auto
+  spenta, sospensione, app chiusa da Android). Si blocca solo con una prova vera: crash registrato dal sistema o due
+  arresti di fila. Si sblocca da solo al primo test automatico riuscito ad auto ferma. In retromarcia, finché c'è un
+  dubbio, resta sempre la 360 originale.
+- Sentinella: la batteria si rilegge per qualche secondo prima di dirla mancante e, se serve, si legge anche dal
+  CarBMSManager. Sulle SWI69 e SWI132 la batteria arriva da lì; clima e spegnimento a fine sentinella non si toccano.
+- Verso dello sterzo: la prova conta solo con il volante oltre 90°, sotto i 20 km/h e con freccia e volante fermi da un
+  secondo. Nella diagnostica il conteggio delle conferme.
+- Aggiornamento da dentro l'app: durante l'installazione non si apre più la telecamera originale.
 
 #### 0.0.6 (ALPHA)
 
@@ -241,8 +253,8 @@ on. If the car does not allow one of these things, the sentry does not show up.
 
 ### Installation
 
-Download `MG4-Vista-0.0.6.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
-the car's file manager, or `adb install -r MG4-Vista-0.0.6.apk`). It installs over the “MG4 360” test versions already
+Download `MG4-Vista-0.0.7.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
+the car's file manager, or `adb install -r MG4-Vista-0.0.7.apk`). It installs over the “MG4 360” test versions already
 in the car, without uninstalling them.
 
 ### Updates
@@ -275,6 +287,18 @@ amount**: even **€2** helps to keep testing new versions in the car. A star or
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.0.7 (ALPHA)
+
+- The 360 engine no longer locks itself after a start that was interrupted without a crash (screen closed at once, car
+  switched off, standby, app closed by Android). It locks only with real proof: a crash recorded by the system or two
+  stops in a row. It unlocks by itself at the first successful automatic test with the car stopped. In reverse, while
+  in doubt, the original 360 always stays.
+- Sentry: the battery is read again for a few seconds before it counts as missing and, if needed, also from the
+  CarBMSManager. On SWI69 and SWI132 the battery comes from there; climate and switching off at the end are not touched.
+- Steering direction: the check counts only with the wheel beyond 90°, below 20 km/h and with indicator and wheel held
+  for one second. Diagnostics shows how many times it was confirmed.
+- In-app update: the original camera no longer opens during the installation.
 
 #### 0.0.6 (ALPHA)
 

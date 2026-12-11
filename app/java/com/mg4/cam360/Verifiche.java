@@ -120,7 +120,7 @@ final class Verifiche {
         // motore: librerie e calibrazione presenti (senza caricarle)
         if (dot == Dotazione.D360) {
             String m = engineFiles(c);
-            Store.put(c, "verifica.motore", Store.engineBlocked(c) ? "✗ bloccato: " + Store.engineError(c) : m);
+            Store.put(c, "verifica.motore", (Store.engineBlocked(c) ? "✗ bloccato: " + Store.engineError(c) : m) + " · " + Motore.describe(c));
         } else if (dot == Dotazione.REAR) {
             Store.put(c, "verifica.motore", "✓ retrocamera Camera2: " + RearCam.describeAll(c));
         } else Store.put(c, "verifica.motore", "non disponibile");

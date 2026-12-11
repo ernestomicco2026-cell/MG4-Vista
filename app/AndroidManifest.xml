@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <!-- 0.0.7: lettura di tombstone e DropBox (sola lettura) per capire se un arresto del motore è un crash vero -->
+    <uses-permission android:name="android.permission.READ_LOGS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- spegnere / riaccendere il ricevitore della retromarcia della 360 originale -->
     <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />

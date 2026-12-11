@@ -1,8 +1,8 @@
 {
-  "version": "0.0.6",
-  "versionCode": 20,
-  "apk": "releases/MG4-Vista-0.0.6.apk",
-  "size": 2722220,
-  "sha256": "990de1082f6dd9b38750bae38925f6fb1c032cfde265b651e692e63768eff8da",
-  "notes": "ALPHA. Linee della traiettoria dal lato giusto (sulle MG4 il volante a sinistra è positivo); «Inverti lo sterzo» si azzera una volta. Avviso di sicurezza da accettare al primo avvio: finché non lo accetti resta la telecamera originale. Striscia ALPHA fissa in alto."
+  "version": "0.0.7",
+  "versionCode": 21,
+  "apk": "releases/MG4-Vista-0.0.7.apk",
+  "size": 2726316,
+  "sha256": "1165fb9f33e80e0e074864e94a56dbdec2188b174a8850d8b13d68a5e3bec3ed",
+  "notes": "ALPHA. Il motore della 360 non si blocca più per un avvio interrotto senza crash (si blocca solo con una prova vera e si sblocca da solo dopo un test riuscito); in retromarcia nel dubbio resta la 360 originale. Sentinella: lettura della batteria più affidabile, anche su SWI69/SWI132. Verso dello sterzo controllato in modo più severo. Durante l'aggiornamento non si apre più la telecamera originale."
 }

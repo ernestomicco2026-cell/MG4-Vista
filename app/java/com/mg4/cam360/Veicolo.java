@@ -38,12 +38,29 @@ final class Veicolo {
     private static final int COND_SPEED = 3, COND_GEAR = 5;
     static final int LOCK_PROP = 0x11403800, LOCK_AREA = 0x1000000, LOCK_ON = 1;
 
+    // 0.0.7: seconda fonte della batteria, CarBMSManager (ID di MG4 Energia, CarBackend: identici su SWI69 R45 e SWI132 R43)
+    static final int BMS_PACK_SOC = 0x2160f404, BMS_PACK_SOC_V = 0x2120f422;
+    static final String SRC_SAIC = "servizio veicolo SAIC", SRC_BMS = "CarBMSManager";
+
     private final Context ctx;
+    private final CarData car;
+    private volatile String socSource = "", socTried = "";
     private volatile IBinder hub;
     private ServiceConnection conn;
 
     Veicolo(Context c) {
+        this(c, null);
+    }
+
+    /** 0.0.7: con i dati dell'auto, per la seconda fonte della batteria (CarBMSManager). */
+    Veicolo(Context c, CarData car) {
         ctx = c.getApplicationContext();
+        this.car = car;
+    }
+
+    /** true se il servizio veicolo SAIC è collegato (clima e spegnimento passano solo da lì). */
+    boolean saic() {
+        return hub != null;
     }
 
     /** Si collega al servizio veicolo SAIC (attesa massima 3 s). false se non c'è (SWI69/SWI132). */
@@ -121,10 +138,59 @@ final class Veicolo {
         }
     }
 
-    /** Batteria in %, NaN se non leggibile. */
+    /**
+     * Batteria in %, NaN se non leggibile. 0.0.7: prima il servizio veicolo SAIC (SWI68/SWI133), poi il CarBMSManager
+     * (SWI69/SWI132, e ripiego sulle altre), con il valore solo se la sua validità dice «valido», come MG4 Energia.
+     */
     float soc() {
-        Object v = call("vehiclecharging", CHG, CHG_SOC, null, Parcel::readFloat);
-        return v instanceof Float && (Float) v >= 0 && (Float) v <= 100 ? (Float) v : Float.NaN;
+        StringBuilder tried = new StringBuilder();
+        if (hub != null) {
+            Object v = call("vehiclecharging", CHG, CHG_SOC, null, Parcel::readFloat);
+            if (v instanceof Float && (Float) v >= 0 && (Float) v <= 100) {
+                socSource = SRC_SAIC;
+                return (Float) v;
+            }
+            tried.append(SRC_SAIC).append(v == null ? ": nessuna risposta" : ": " + v);
+        }
+        if (car != null && car.ready()) {
+            Object v = car.bms(Float.class, BMS_PACK_SOC);
+            Object valid = car.bms(Boolean.class, BMS_PACK_SOC_V);   // true = NON valido (come EvCharge)
+            if (v instanceof Float && (Float) v >= 0 && (Float) v <= 100 && Boolean.FALSE.equals(valid)) {
+                socSource = SRC_BMS;
+                return (Float) v;
+            }
+            tried.append(tried.length() == 0 ? "" : ", ").append(SRC_BMS).append(v == null ? ": nessuna risposta" : ": " + v + " (validità " + valid + ")");
+        } else tried.append(tried.length() == 0 ? "" : ", ").append(SRC_BMS).append(": CarService non pronto");
+        socTried = tried.toString();
+        return Float.NaN;
+    }
+
+    /**
+     * 0.0.7: subito dopo il collegamento il valore spesso non è ancora arrivato (log SWI68: «mancano: [lettura della
+     * batteria]» a caso): si rilegge a passi di 300 ms fino a {@code maxMs} prima di dichiararlo mancante.
+     */
+    float socWait(long maxMs) {
+        long t0 = android.os.SystemClock.elapsedRealtime();
+        while (true) {
+            float v = soc();
+            if (!Float.isNaN(v)) return v;
+            if (android.os.SystemClock.elapsedRealtime() - t0 >= maxMs) return Float.NaN;
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                return Float.NaN;
+            }
+        }
+    }
+
+    /** Fonte che ha risposto all'ultima lettura riuscita. */
+    String socSource() {
+        return socSource;
+    }
+
+    /** Cosa hanno risposto le fonti all'ultima lettura non riuscita. */
+    String socTried() {
+        return socTried;
     }
 
     /** Clima: 1 acceso, 0 spento, -1 non leggibile. */
@@ -147,6 +213,8 @@ final class Veicolo {
      * Esito per il log.
      */
     String powerOff() {
+        // 0.0.7: senza il servizio veicolo SAIC (SWI69/SWI132) non c'è una strada sicura: nessun comando, solo log
+        if (hub == null) return "non disponibile su " + Model.get(ctx) + " (nessun comando inviato)";
         Object g = call("vehiclecondition", COND, COND_GEAR, null, Parcel::readInt);
         Object s = call("vehiclecondition", COND, COND_SPEED, null, Parcel::readFloat);
         if (!(g instanceof Integer) || (Integer) g != 1 || !(s instanceof Float) || Math.abs((Float) s) >= 1f)

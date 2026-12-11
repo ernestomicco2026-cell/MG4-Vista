@@ -102,18 +102,32 @@ public final class Sentinella extends Service {
         else r.miss("lettura della marcia", R.string.rq_car);
         if (car != null && Veicolo.locked(car) >= 0) r.ok.add("stato delle porte");
         else r.miss("lettura della chiusura delle porte", R.string.rq_doors);
-        Veicolo v = new Veicolo(c);
-        if (v.connect()) {
-            if (!Float.isNaN(v.soc())) r.ok.add("batteria");
-            else r.miss("lettura della batteria", R.string.rq_car);
+        // 0.0.7: batteria con attesa (fino a 3 s) e seconda fonte (CarBMSManager, come MG4 Energia); la fonte che
+        // risponde va nel log. Clima e spegnimento solo dal servizio veicolo SAIC (SWI68/SWI133): su SWI69/SWI132 la
+        // sentinella non li tocca (solo log), quindi non sono requisiti.
+        CarData own = null;
+        if (car == null) {
+            own = new CarData(c);
+            own.connect();
+        }
+        Veicolo v = new Veicolo(c, car != null ? car : own);
+        boolean saic = v.connect();
+        float soc = v.socWait(3000);
+        if (!Float.isNaN(soc)) r.ok.add("batteria (" + v.socSource() + ")");
+        else r.miss("lettura della batteria (" + v.socTried() + ")", R.string.rq_car);
+        if (saic) {
             if (v.powerOffAvailable()) r.ok.add("spegnimento a fine sentinella");
             else r.miss("spegnimento a fine sentinella", R.string.rq_power);
             if (v.climate() >= 0) r.ok.add("clima");
             else r.miss("lettura del clima", R.string.rq_car);
-            v.disconnect();
+        } else if (Model.saic(c)) {
+            // SWI68/SWI133 senza il servizio veicolo: come prima, la sentinella resta spenta
+            r.miss("servizio veicolo SAIC non collegato (clima, spegnimento)", R.string.rq_car);
         } else {
-            r.miss("servizio veicolo (batteria, clima, spegnimento) non disponibile su " + Model.get(c) + " in questa versione", R.string.rq_model);
+            r.info.add("clima e spegnimento a fine sentinella non gestiti su " + Model.get(c) + " (nessun comando, solo log)");
         }
+        v.disconnect();
+        if (own != null) own.disconnect();
         if (car != null) {
             r.info.add("sensori di parcheggio " + (car.getInt(CarData.PDC_REAR[0]) != CarData.NONE ? "leggibili" : "non leggibili"));
             r.info.add("urto " + (car.getInt(CarData.CRASH) != CarData.NONE ? "leggibile" : "non leggibile"));
@@ -176,7 +190,7 @@ public final class Sentinella extends Service {
                 .setContentTitle(L.s(R.string.sn_title)).setOngoing(true).build());
         rearOnly = Dotazione.rearOnly(this);
         car = new CarData(this);
-        veicolo = new Veicolo(this);
+        veicolo = new Veicolo(this, car);
         thread = new HandlerThread("mg4-vista-sentinella");
         thread.start();
         h = new Handler(thread.getLooper());
@@ -215,7 +229,12 @@ public final class Sentinella extends Service {
         }
         if (System.currentTimeMillis() < countdownEnd) return;
         // auto da chiudere: comando e rilettura (una seconda prova dopo 3 s)
-        socStart = veicolo.soc();
+        socStart = veicolo.socWait(3000);
+        // 0.0.7: batteria non leggibile = non si parte (prima con NaN la soglia non scattava)
+        if (Float.isNaN(socStart)) {
+            end("batteria non leggibile (" + veicolo.socTried() + ")");
+            return;
+        }
         if (socStart < Store.sentinelMinSoc(this)) {
             end(END_BATTERY);
             return;

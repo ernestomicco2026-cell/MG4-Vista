@@ -358,14 +358,7 @@ final class Store {
 
     // ---------------------------------------------------------------- protezione del motore
 
-    /** Avvio del motore in corso (se resta true al riavvio dell'app, l'avvio precedente è andato in crash). */
-    static boolean engineStarting(Context c) {
-        return sp(c).getBoolean("motoreInAvvio", false);
-    }
-
-    static void setEngineStarting(Context c, boolean v) {
-        sp(c).edit().putBoolean("motoreInAvvio", v).commit();
-    }
+    // 0.0.7: il segno «motore in avvio» è in Motore (file con l'identità dell'avvio), non più qui
 
     /**
      * Motore bloccato dopo un errore: in retromarcia torna l'originale finché l'utente non riprova
@@ -385,7 +378,7 @@ final class Store {
     }
 
     static void unblockEngine(Context c) {
-        sp(c).edit().putBoolean("motoreBloccato", false).putString("motoreErrore", "").putBoolean("motoreInAvvio", false).commit();
+        sp(c).edit().putBoolean("motoreBloccato", false).putString("motoreErrore", "").remove("motoreMotivo").putInt("motoreMortiDiFila", 0).commit();
     }
 
     /** 0.0.1: conta i crash Java degli ultimi 10 minuti (compreso questo). */
@@ -466,7 +459,7 @@ final class Store {
         sb.append("sterzo: ").append(Sterzo.describe(c)).append('\n');
         sb.append("avviso di sicurezza: ").append(Avviso.describe(c)).append('\n');
         sb.append("motore: ").append(engineBlocked(c) ? "BLOCCATO (" + engineError(c) + ")" : "ok")
-                .append(", ultimo avvio riuscito: ").append(engineOk(c)).append('\n');
+                .append(", ultimo avvio riuscito: ").append(engineOk(c)).append(" · ").append(Motore.describe(c)).append('\n');
         sb.append("colore auto: ").append(carColor(c)).append(" (codice ").append(CarLook.colorCode()).append(")\n");
         sb.append("lingua: ").append(language(c)).append(", installazione: ").append(installId(c)).append("\n\n");
         try {

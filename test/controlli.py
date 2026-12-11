@@ -131,6 +131,22 @@ ok("striscia ALPHA fissa in alto e nell'avviso (testi in 8 lingue)",
    "alpha_strip" in first and "drawAlphaStrip(c, u);" in S("Overlay.java") and "R.string.alpha_strip" in S("Cam360Activity.java")
    and "if (!read) card.addView(alphaStrip()" in S("AvvisoActivity.java"))
 
+# 8g. 0.0.7 motore: il segno «in avvio» si mette e si toglie solo in Motore, con l'uscita in ogni file che lo mette
+starters = {os.path.basename(k): v for k, v in src.items() if "Motore.begin(" in v}
+old = [os.path.basename(k) for k, v in src.items() if "setEngineStarting" in v or "engineStarting(" in v]
+noend = [k for k, v in starters.items() if "Motore.end(" not in v]
+ok("motore: segno di avvio solo in Motore, tolto in tutte le uscite",
+   not old and set(starters) == {"Cam360Activity.java", "Anteprima.java", "AutoTest.java"} and not noend
+   and "Motore.check(this" in S("ReverseService.java") and "Motore.check(this" in S("Cam360Activity.java")
+   and "Motore.endAll(c, \"spegnimento\")" in S("ReverseService.java") and "Motore.sweep(" in S("ReverseService.java")
+   and "Motore.unblockedByTest(c)" in S("AutoTest.java"),
+   "vecchio segno in: " + ", ".join(old) if old else ("senza uscita: " + ", ".join(noend) if noend else ""))
+
+# 8h. 0.0.7 sentinella: batteria con attesa e seconda fonte; mai comandi di spegnimento senza il servizio SAIC
+ok("sentinella: batteria con attesa e CarBMSManager, spegnimento solo dal servizio SAIC",
+   "socWait(3000)" in S("Sentinella.java") and "BMS_PACK_SOC" in S("Veicolo.java")
+   and "if (hub == null) return \"non disponibile su" in S("Veicolo.java"))
+
 # 9. APK: niente librerie SAIC/ArcSoft, niente chiavi in chiaro
 import glob
 _apks = sorted(glob.glob(os.path.join(ROOT, "build/MG4-Vista-*.apk")), key=os.path.getmtime)

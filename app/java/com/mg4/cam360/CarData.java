@@ -134,6 +134,24 @@ final class CarData {
         return null;
     }
 
+    /**
+     * 0.0.7: proprietà del CarBMSManager ("bms"), come MG4 Energia (CarBackend) su SWI69/SWI132: getProperty(Class, id,
+     * 0), oppure getGlobalProperty(Class, id). null se non leggibile.
+     */
+    Object bms(Class<?> type, int id) {
+        Object m = manager("bms");
+        if (m == null) return null;
+        try {
+            try {
+                return m.getClass().getMethod("getProperty", Class.class, int.class, int.class).invoke(m, type, id, 0);
+            } catch (NoSuchMethodException e) {
+                return m.getClass().getMethod("getGlobalProperty", Class.class, int.class).invoke(m, type, id);
+            }
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     /** 0.0.1: proprietà intera con la zona (CarPropertyManager), NONE se non leggibile. */
     int getIntArea(int id, int area) {
         Object m = manager("property");

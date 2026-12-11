@@ -72,7 +72,16 @@ public final class ReverseService extends Service {
         @Override
         public void onReceive(Context c, Intent i) {
             Original.release(c, "spegnimento (" + i.getAction() + ")");
+            Motore.endAll(c, "spegnimento");   // 0.0.7: un avvio interrotto dallo spegnimento non è un crash
             Sterzo.newTrip();   // 0.0.6: la prova del verso dello sterzo si rifà al prossimo viaggio
+        }
+    };
+
+    /** 0.0.7: schermo spento (sospensione in arrivo): via un segno di avvio rimasto senza nessuno che avvii il motore. */
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            Motore.sweep(c, "schermo spento");
         }
     };
 
@@ -124,15 +133,13 @@ public final class ReverseService extends Service {
         // 0.0.1: il processo è ripartito dopo un crash durante l'avvio del motore (crash nativo): si blocca subito,
         // prima di riprendere la presa (0.3.1 lo faceva solo alla prossima apertura della schermata). Lo sblocco dopo un
         // crash avviene solo alla nuova accensione o all'aggiornamento (BootReceiver), non a ogni ripartenza.
-        if (Store.engineStarting(this)) {
-            Store.setEngineStarting(this, false);
-            Store.blockEngine(this, "arresto durante l'avvio precedente del motore");
-            LogSend.send(this, "crash-motore", null);
-        }
+        // 0.0.7: solo con una prova vera (tombstone/DropBox o due volte di fila, nello stesso avvio): Motore.check
+        if (Motore.check(this, "avvio del servizio")) LogSend.send(this, "crash-motore", null);
         if (Dotazione.is360(this)) OriginalSettings.importOnce(this);
         IntentFilter f = new IntentFilter(Intent.ACTION_SHUTDOWN);
         f.addAction(Intent.ACTION_REBOOT);
         registerReceiver(shutdown, f);
+        registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
         // 0.0.4: quando si toglie un'altra app 360 si controlla subito se ha lasciato spenta l'originale
         IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
         pf.addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED);
@@ -313,7 +320,7 @@ public final class ReverseService extends Service {
         // la freccia si segue sempre, così dopo una retromarcia non si apre per una freccia già accesa
         int lamp = car.getInt(CarData.TURN_LAMP);
         // 0.0.6: prova del verso dello sterzo, una volta per viaggio (solo lettura)
-        if ((lamp == 1 || lamp == 2) && !Sterzo.checked()) Sterzo.check(this, lamp, car.getFloat(CarData.WHEEL_ANGLE));
+        if (!Sterzo.checked()) Sterzo.check(this, lamp, car.getFloat(CarData.WHEEL_ANGLE), speed);
         if (lamp != CarData.NONE && lamp != lastLamp) {
             if (active && Store.turnSignal(this) && slow && gear != CarData.GEAR_REVERSE && !Anteprima.busy()) {
                 if (lamp == 1) open(Cam360Activity.VIEW_LEFT, "freccia sinistra");
@@ -400,9 +407,15 @@ public final class ReverseService extends Service {
         if (parkedSince == 0) parkedSince = now;
         if (AutoTest.running) return;
         boolean due = !Store.version(this).equals(Store.testedVersion(this)) && now - parkedSince > 60_000;
+        // 0.0.7: motore bloccato → una prova di sblocco per accensione, ad auto ferma in P da un minuto (mai in R:
+        // il test si interrompe da solo con la retromarcia e in R resta sempre l'originale)
+        boolean unblock = Dotazione.is360(this) && Motore.unblockTestDue(this) && now - parkedSince > 60_000;
         if (testRequested && now - parkedSince > 2000) {
             testRequested = false;
             AutoTest.runAsync(this, car, "dalle impostazioni");
+        } else if (unblock) {
+            Motore.unblockTestStarted(this);
+            AutoTest.runAsync(this, car, AutoTest.WHY_UNBLOCK);
         } else if (due) {
             AutoTest.runAsync(this, car, "automatico dopo l'installazione");
         }
@@ -482,6 +495,10 @@ public final class ReverseService extends Service {
         Original.release(this, "servizio fermato");
         try {
             unregisterReceiver(shutdown);
+        } catch (Throwable ignored) {
+        }
+        try {
+            unregisterReceiver(screenOff);
         } catch (Throwable ignored) {
         }
         try {

@@ -151,10 +151,8 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         Dashcam.pause(this, "schermata di MG4 Vista");
         rearOnly = Dotazione.rearOnly(this);
 
-        // l'avvio precedente del motore non è finito: crash dentro la libreria → si torna all'originale
-        if (!rearOnly && Store.engineStarting(this)) {
-            Store.setEngineStarting(this, false);
-            Store.blockEngine(this, "arresto durante l'avvio precedente del motore");
+        // l'avvio precedente del motore non è finito: 0.0.7 si blocca solo con una prova vera (Motore.check)
+        if (!rearOnly && Motore.check(this, "apertura della schermata")) {
             Original.applyTakeover(this);
             LogSend.send(this, "crash-motore", null);
             if (auto) {
@@ -839,8 +837,9 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
     private void step(GL10 g) {
         switch (state) {
             case LOAD: {
+                if (!visible || closing) return;   // 0.0.7: mai un segno di avvio da una schermata che si sta chiudendo
                 startMarked = true;
-                Store.setEngineStarting(this, true);
+                Motore.begin(this, Motore.WHO_SCREEN);
                 String err = AvmEngine.load(this);
                 if (err != null) {
                     fail("librerie: " + err);
@@ -852,9 +851,10 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
                 return;
             }
             case CAMERAS: {
+                if (!visible || closing) return;
                 if (!startMarked) {
                     startMarked = true;
-                    Store.setEngineStarting(this, true);
+                    Motore.begin(this, Motore.WHO_SCREEN);
                 }
                 // 0.2.4: dopo una pausa il motore si ricrea da capo (riavviarlo sullo stesso oggetto andava in crash)
                 if (engine == null) engine = new AvmEngine();
@@ -898,7 +898,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
             goodFrames++;
             if (goodFrames == GOOD_FRAMES) {
                 startMarked = false;
-                Store.setEngineStarting(this, false);
+                Motore.ok(this, Motore.WHO_SCREEN);
                 Store.setEngineOk(this, new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date())
                         + (engine.version.isEmpty() ? "" : " · " + engine.version));
                 Store.log(this, "motore: immagini ok");
@@ -1103,7 +1103,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         if (state == State.FAILED) return;
         state = State.FAILED;
         startMarked = false;
-        Store.setEngineStarting(this, false);
+        Motore.end(this, Motore.WHO_SCREEN);
         if (engine != null) engine.stop();
         engine = null;
         Store.log(this, "telecamere occupate, nessun blocco: " + why);
@@ -1125,7 +1125,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         if (state == State.FAILED) return;
         state = State.FAILED;
         startMarked = false;
-        Store.setEngineStarting(this, false);
+        Motore.end(this, Motore.WHO_SCREEN);
         if (engine != null) engine.stop();
         Store.blockEngine(this, why);
         Original.applyTakeover(this);
@@ -1160,7 +1160,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         @Override
         public void run() {
             if (!visible || closing) return;
-            if (auto && !rearOnly) Guardia.markSession(Cam360Activity.this, Math.max(1, originalMode()));
+            if (auto && !rearOnly && !Updater.installing) Guardia.markSession(Cam360Activity.this, Math.max(1, originalMode()));
             ui.postDelayed(this, 1000);
         }
     };
@@ -1186,10 +1186,9 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         ui.removeCallbacks(sessionTick);
         Guardia.markSession(this, 0);
         stopRear();
-        if (startMarked) {
-            startMarked = false;
-            Store.setEngineStarting(this, false);
-        }
+        // 0.0.7: il segno si toglie sempre all'uscita (anche se l'avvio non è finito: non è un crash)
+        startMarked = false;
+        Motore.end(this, Motore.WHO_SCREEN);
         // come l'originale: con la chiamata di emergenza in primo piano non si tocca niente
         keptForECall = Original.eCallOnTop(this);
         if (keptForECall) {

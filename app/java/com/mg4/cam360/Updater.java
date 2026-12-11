@@ -137,6 +137,9 @@ final class Updater {
     /** 0.0.4: dopo una caduta di rete il controllo successivo si fa tra 10 minuti (non tra 6 ore). */
     static final long RETRY_MS = 10 * 60_000L;
 
+    /** 0.0.7: installazione in corso (la schermata non rimette la sessione per la guardia). */
+    static volatile boolean installing;
+
     private static void install(Context c, Release r, String net) {
         if (r.apk.isEmpty() || !r.apk.matches("[A-Za-z0-9._/\\-]+\\.apk")) {
             result(c, "✗ nome dell'APK non valido nel catalogo");
@@ -222,6 +225,12 @@ final class Updater {
                 // 0.0.5: l'esito vero arriva a Updater.Esito (prima non lo leggeva nessuno)
                 PendingIntent done = PendingIntent.getBroadcast(c, 7, new Intent(ACTION_RESULT).setClass(c, Esito.class)
                         .putExtra("versione", r.version), PendingIntent.FLAG_UPDATE_CURRENT);
+                // 0.0.7: l'installazione chiude il processo di proposito: la guardia non deve aprire la telecamera
+                // originale come dopo un crash (log f101e6ae del 10/12 12:38: «MG4 Vista si è chiusa mentre mostrava la
+                // telecamera»). Il segno del motore si toglie: non è un crash.
+                installing = true;
+                Guardia.markSession(c, 0);
+                Motore.endAll(c, "installazione dell'aggiornamento");
                 s.commit(done.getIntentSender());
             }
             result(c, "installazione di " + r.version + " avviata · " + mb(len) + (started > 0 ? " (ripreso da " + mb(started) + ")" : "")
@@ -284,6 +293,7 @@ final class Updater {
         @Override
         public void onReceive(Context c, Intent i) {
             int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            if (st != PackageInstaller.STATUS_PENDING_USER_ACTION) installing = false;
             String v = i.getStringExtra("versione");
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);

@@ -36,6 +36,9 @@ final class AutoTest {
     private AutoTest() {
     }
 
+    /** 0.0.7: test fatto per sbloccare il motore (una volta per accensione, ad auto ferma in P). */
+    static final String WHY_UNBLOCK = "prova di sblocco del motore";
+
     static void runAsync(Context c, CarData car, String why) {
         if (running) return;
         Dashcam.pause(c, "test automatico");
@@ -115,7 +118,8 @@ final class AutoTest {
         r.append("\n[motore della 360]\n");
         int gear = car.getInt(CarData.GEAR);
         float speed = car.getFloat(CarData.SPEED);
-        if (Store.engineBlocked(c)) r.append("saltato: motore bloccato (").append(Store.engineError(c)).append(")\n");
+        boolean unblockRun = why.startsWith(WHY_UNBLOCK);
+        if (Store.engineBlocked(c) && !unblockRun) r.append("saltato: motore bloccato (").append(Store.engineError(c)).append(")\n");
         else if (gear != 1) r.append("saltato: l'auto non è in P (marcia ").append(gear).append(")\n");
         else if (!Float.isNaN(speed) && Math.abs(speed) > 0.5f) r.append("saltato: auto in movimento\n");
         else if (Cam360Activity.visible) r.append("saltato: schermata MG4 Vista aperta\n");
@@ -157,7 +161,7 @@ final class AutoTest {
             surf = EGL14.eglCreatePbufferSurface(dpy, cfg[0], new int[]{EGL14.EGL_WIDTH, w, EGL14.EGL_HEIGHT, h, EGL14.EGL_NONE}, 0);
             EGL14.eglMakeCurrent(dpy, surf, surf, ctx);
 
-            Store.setEngineStarting(c, true);
+            Motore.begin(c, Motore.WHO_TEST);
             String err = AvmEngine.load(c);
             r.append("librerie: ").append(err == null ? "ok (" + AvmEngine.loadInfo() + ")" : "ERRORE " + err).append('\n');
             if (err != null) {
@@ -215,6 +219,9 @@ final class AutoTest {
             else if (ok == 0) fail(c, "nessuna immagine dalle telecamere (" + lastErr + ")");
             else {
                 Store.setEngineOk(c, "test automatico · " + engine.version);
+                // 0.0.7: motore partito e almeno 30 immagini ad auto ferma: se era bloccato si sblocca da solo
+                if (ok >= 30) Motore.unblockedByTest(c);
+                else r.append("immagini meno di 30: nessuno sblocco\n");
                 r.append(wheelTiles(c, engine, box)).append('\n');
             }
         } catch (Throwable e) {
@@ -222,7 +229,7 @@ final class AutoTest {
             fail(c, "test: " + e);
         } finally {
             if (engine != null) engine.stop();
-            Store.setEngineStarting(c, false);
+            Motore.end(c, Motore.WHO_TEST);
             try {
                 EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
                 if (surf != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(dpy, surf);

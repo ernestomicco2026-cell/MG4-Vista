@@ -226,7 +226,7 @@ public final class Anteprima extends Service {
                 egl = EGL14.eglCreateContext(dpy, cfg[0], EGL14.EGL_NO_CONTEXT, new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE}, 0);
                 win = EGL14.eglCreateWindowSurface(dpy, cfg[0], surface, new int[]{EGL14.EGL_NONE}, 0);
                 EGL14.eglMakeCurrent(dpy, win, win, egl);
-                Store.setEngineStarting(ctx, true);
+                Motore.begin(ctx, Motore.WHO_PREVIEW);
                 String err = AvmEngine.load(ctx);
                 if (err != null) throw new IllegalStateException("librerie: " + err);
                 engine = new AvmEngine();
@@ -235,7 +235,10 @@ public final class Anteprima extends Service {
                     if (System.currentTimeMillis() - t0 > 3000) throw new IllegalStateException("telecamere occupate");
                     sleep(150);
                 }
-                if (stopping) return;
+                if (stopping) {
+                    Motore.end(ctx, Motore.WHO_PREVIEW);   // 0.0.7: chiusa prima di partire, non è un crash
+                    return;
+                }
                 byte[] calib = AvmEngine.calibration(ctx);
                 if (calib == null || !engine.start(ctx, calib)) throw new IllegalStateException(calib == null ? "calibrazione" : engine.lastError);
                 hd.post(this::frame);
@@ -251,7 +254,7 @@ public final class Anteprima extends Service {
                 if (r == 0) {
                     frames++;
                     lastFrameAt = System.currentTimeMillis();
-                    if (frames == 30) Store.setEngineStarting(ctx, false);
+                    if (frames == 30) Motore.ok(ctx, Motore.WHO_PREVIEW);
                 } else if (frames == 0 && System.currentTimeMillis() - startedAt > 4000) {
                     fail("nessuna immagine (" + r + ")");
                     return;
@@ -274,7 +277,7 @@ public final class Anteprima extends Service {
 
         private void fail(String why) {
             failed = true;
-            Store.setEngineStarting(ctx, false);
+            Motore.end(ctx, Motore.WHO_PREVIEW);
             log(ctx, "errore: " + why);
             releaseOnThread();
         }
@@ -293,7 +296,7 @@ public final class Anteprima extends Service {
             }
             win = EGL14.EGL_NO_SURFACE;
             egl = EGL14.EGL_NO_CONTEXT;
-            Store.setEngineStarting(ctx, false);
+            Motore.end(ctx, Motore.WHO_PREVIEW);   // anche chiusa prima delle 30 immagini
         }
 
         /** Ferma e aspetta che le telecamere siano libere (sul thread dell'anteprima). */
