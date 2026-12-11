@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">mandos del coche aún no disponibles en este modelo</string>
     <string name="sn_err_p" formatted="false">el coche debe estar en P y parado</string>
     <string name="sn_err_service" formatted="false">servicio no iniciado</string>
+    <string name="u_store_title" formatted="false">Actualiza desde MG4 Store</string>
+    <string name="u_store_sub">MG4 Vista %1$s está lista pero no se instaló sola: ábrela en MG4 Store y pulsa Actualizar.</string>
+    <string name="u_store_open" formatted="false">Abrir MG4 Store</string>
+    <string name="u_store_none" formatted="false">La nueva versión no se instaló sola y falta MG4 Store: instala MG4 Store para actualizar.</string>
     <string name="u_ok" formatted="false">MG4 Vista está actualizada</string>
     <string name="u_err" formatted="false">La actualización falló: inténtalo más tarde</string>
     <string name="u_na" formatted="false">Comprobación no disponible (sin red o versión aún no publicada)</string>

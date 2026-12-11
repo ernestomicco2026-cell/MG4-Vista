@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">car commands not yet available on this model</string>
     <string name="sn_err_p" formatted="false">the car must be in P and stopped</string>
     <string name="sn_err_service" formatted="false">service not started</string>
+    <string name="u_store_title" formatted="false">Update from MG4 Store</string>
+    <string name="u_store_sub">MG4 Vista %1$s is ready but did not install by itself: open it in MG4 Store and press Update.</string>
+    <string name="u_store_open" formatted="false">Open MG4 Store</string>
+    <string name="u_store_none" formatted="false">The new version did not install by itself and MG4 Store is missing: install MG4 Store to update.</string>
     <string name="u_ok" formatted="false">MG4 Vista is up to date</string>
     <string name="u_err" formatted="false">Update failed: try again later</string>
     <string name="u_na" formatted="false">Check not available (no network or version not published yet)</string>

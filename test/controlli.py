@@ -147,6 +147,23 @@ ok("sentinella: batteria con attesa e CarBMSManager, spegnimento solo dal serviz
    "socWait(3000)" in S("Sentinella.java") and "BMS_PACK_SOC" in S("Veicolo.java")
    and "if (hub == null) return \"non disponibile su" in S("Veicolo.java"))
 
+# 8i. 0.0.8 presa, aggiornamento tramite MG4 Store, compilazione da un repository appena scaricato
+man8 = open(os.path.join(ROOT, "app/AndroidManifest.xml"), encoding="utf-8").read()
+gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read() if os.path.exists(os.path.join(ROOT, ".gitignore")) else ""
+ok("«lascia la presa»: ricevitore protetto da permesso di firma, verifica.presa",
+   'android:name=".Presa"' in man8 and 'android:permission="com.mg4.cam360.permission.PRESA"' in man8
+   and 'com.mg4.cam360.permission.PRESA" android:protectionLevel="signature"' in man8
+   and "com.mg4.cam360.action.LASCIA_PRESA" in man8 and "verifica.presa" in S("Presa.java")
+   and os.path.exists(os.path.join(ROOT, "docs/RILASCIA.md")))
+ok("aggiornamento con MG4 Store di riserva: file in sola lettura con permesso di firma",
+   'android:readPermission="com.mg4.cam360.permission.AGGIORNA"' in man8 and 'protectionLevel="signature"' in man8
+   and "viaStore(c" in S("Updater.java") and "boolean installing = false" not in S("Updater.java")
+   and "Updater.installingNow()" in S("Cam360Activity.java") and os.path.exists(os.path.join(ROOT, "docs/STORE-INSTALLA.md")))
+ok("compilazione da un repository appena scaricato: strumenti nel repository, segreti esclusi da git",
+   os.path.exists(os.path.join(ROOT, "tools/aapt2")) and os.path.exists(os.path.join(ROOT, "tools/src/Sign.java"))
+   and all(x in gi for x in ("keys/", "*.p12", "tools/*token*", "tools/log-relay.txt", "tools/android.jar", "tools/d8.jar"))
+   and os.path.exists(os.path.join(ROOT, "CLAUDE.md")) and 'T="$ROOT/tools"' in open(os.path.join(ROOT, "build.sh")).read())
+
 # 9. APK: niente librerie SAIC/ArcSoft, niente chiavi in chiaro
 import glob
 _apks = sorted(glob.glob(os.path.join(ROOT, "build/MG4-Vista-*.apk")), key=os.path.getmtime)

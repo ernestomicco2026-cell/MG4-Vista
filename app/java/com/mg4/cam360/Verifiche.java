@@ -144,6 +144,12 @@ final class Verifiche {
                 : !Store.preview(c) ? "non disponibile: spenta nelle impostazioni"
                 : "✓ servizio pronto (API " + Anteprima.API_VERSION + ", permesso com.mg4.cam360.permission.ANTEPRIMA)");
 
+        // 0.0.8: presa sul ricevitore dell'originale e «lascia la presa» per Store e Task Manager
+        if (dot == Dotazione.D360) Store.put(c, "verifica.presa", Presa.describe(c));
+        // 0.0.8: aggiornamento in attesa di MG4 Store
+        if (!Updater.storeNeeded(c).isEmpty()) Store.put(c, "aggiornamento.store", "in attesa: " + Updater.storeNeeded(c)
+                + " da installare da MG4 Store · " + (Updater.storeCanInstall(c) ? "lo Store sa installare per conto di MG4 Vista"
+                : Updater.storeInstalled(c) ? "MG4 Store troppo vecchio (serve 0.4.4)" : "MG4 Store non installato"));
         // sentinella (requisiti) e aggiornamenti
         Sentinella.check(c, car);
         Updater.checkAsync(c, true);

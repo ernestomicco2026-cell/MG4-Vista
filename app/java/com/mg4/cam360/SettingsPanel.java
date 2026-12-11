@@ -620,6 +620,13 @@ final class SettingsPanel extends FrameLayout {
                         refresh();
                     }), false));
         }
+        // 0.0.8: installazione da sola non riuscita e MG4 Store assente o vecchio: avviso con il pulsante che lo apre
+        String fromStore = Updater.storeNeeded(c);
+        if (!fromStore.isEmpty()) {
+            boolean store = Updater.storeInstalled(c);
+            up.addView(row(c, L.s(R.string.u_store_title), store ? L.f(R.string.u_store_sub, fromStore) : L.s(R.string.u_store_none),
+                    store ? button(c, L.s(R.string.u_store_open), v -> Updater.openStore(c)) : spacer0(c), false));
+        }
         String ur = Updater.lastResult;
         String us = ur.isEmpty() ? L.s(R.string.u_never) : ur.startsWith("✓") ? L.s(R.string.u_ok)
                 : ur.startsWith("✗") ? L.s(R.string.u_err) : ur.startsWith("non disponibile") ? L.s(R.string.u_na)

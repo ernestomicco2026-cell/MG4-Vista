@@ -24,15 +24,17 @@ import java.util.regex.Pattern;
  *       processo, tempo dall'accensione, ora e chi lo ha messo;</li>
  *   <li>{@link #check}: alla ripartenza decide. Segno di un altro avvio o vecchio di oltre 10 minuti (auto spenta e
  *       riaccesa, sospensione lunga) → ignorato. Stesso processo ancora vivo → non è un crash. Processo morto mentre
- *       il motore partiva nello stesso avvio → si blocca solo con una prova: tombstone o DropBox del nostro processo,
- *       oppure la seconda volta di fila;</li>
+ *       il motore partiva nello stesso avvio → si blocca solo con una prova: la guardia che ha visto morire il processo
+ *       (0.0.8), tombstone o DropBox del nostro processo, oppure la seconda volta di fila;</li>
  *   <li>sblocco da solo: {@link #unblockedByTest} al primo test automatico riuscito (motore partito e 30 immagini, ad
  *       auto ferma). «Riprova» a mano resta. Finché il motore è bloccato, in retromarcia parte la 360 originale.</li>
  * </ul>
  * Le decisioni stanno in {@link #decide}, senza Android, per le prove in test/motore.py.
  */
 final class Motore {
-    static final String FILE = "motore-in-avvio";
+    static final String FILE = "motore-in-avvio", DEATH_FILE = "motore-morte-guardia";
+    /** 0.0.8: la guardia vale come prova solo se la morte arriva entro questo tempo dall'inizio dell'avvio. */
+    static final long GUARD_WINDOW_MS = 30_000L;
     /** Oltre questo tempo il segno non può essere di un crash appena successo: il servizio riparte in pochi secondi. */
     static final long STALE_MS = 10 * 60_000L;
     static final String WHO_SCREEN = "schermata", WHO_PREVIEW = "anteprima", WHO_TEST = "test";
@@ -118,7 +120,12 @@ final class Motore {
         String evidence = null;
         boolean sameBootRecent = m.boot.equals(bootId()) && SystemClock.elapsedRealtime() >= m.elapsed
                 && SystemClock.elapsedRealtime() - m.elapsed <= STALE_MS;
-        if (sameBootRecent && m.pid != Process.myPid()) evidence = crashEvidence(c, m.wall - 2000);
+        if (sameBootRecent && m.pid != Process.myPid()) {
+            evidence = guardEvidence(readLine(new File(d, DEATH_FILE)), m);
+            if (evidence == null) evidence = crashEvidence(c, m.wall - 2000);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        new File(d, DEATH_FILE).delete();
         int streak = Store.sp(c).getInt("motoreMortiDiFila", 0);
         int r = decide(m, bootId(), Process.myPid(), SystemClock.elapsedRealtime(), ownerRunning(), evidence, streak);
         String what = m.who + " del " + new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.US).format(new java.util.Date(m.wall));
@@ -197,6 +204,47 @@ final class Motore {
     }
 
     // ---------------------------------------------------------------- prove di un crash vero
+
+    /**
+     * 0.0.8 (c2): la guardia (processo :guardia) ha visto morire il processo principale senza la chiusura normale. Se il
+     * segno del motore era di quel processo, nello stesso avvio e da meno di 30 s, lo scrive: è una prova di crash.
+     */
+    static void guardSawDeath(Context c, int mainPid) {
+        try {
+            File d = dir(c);
+            Mark m = mark(d);
+            if (m == null || mainPid <= 0 || m.pid != mainPid || !m.boot.equals(bootId())) return;
+            long now = System.currentTimeMillis();
+            if (now - m.wall < 0 || now - m.wall > GUARD_WINDOW_MS) return;
+            try (FileOutputStream o = new FileOutputStream(new File(d, DEATH_FILE))) {
+                o.write(("v1 " + m.boot + " " + m.pid + " " + now).getBytes(StandardCharsets.UTF_8));
+                o.getFD().sync();
+            }
+            Store.log(c, "motore: la guardia ha visto morire il processo durante l'avvio (" + m.who + ")");
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Prova della guardia valida per questo segno (stesso avvio, stesso processo), o null. Provata in test/motore.py. */
+    static String guardEvidence(String line, Mark m) {
+        if (line == null || m == null) return null;
+        String[] p = line.trim().split(" ");
+        try {
+            if (p.length >= 4 && "v1".equals(p[0]) && p[1].equals(m.boot) && Integer.parseInt(p[2]) == m.pid
+                    && Long.parseLong(p[3]) >= m.wall && Long.parseLong(p[3]) - m.wall <= GUARD_WINDOW_MS)
+                return "guardia: processo morto durante l'avvio";
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static String readLine(File f) {
+        try {
+            return f.exists() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
 
     static final Pattern OURS = Pattern.compile("(>>> com\\.mg4\\.cam360 <<<|Process: com\\.mg4\\.cam360\\s|cmdline: com\\.mg4\\.cam360\\s)");
     private static final String[] TAGS = {"data_app_native_crash", "system_app_native_crash", "SYSTEM_TOMBSTONE",

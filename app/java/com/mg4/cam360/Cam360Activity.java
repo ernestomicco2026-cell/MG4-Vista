@@ -1160,7 +1160,7 @@ public final class Cam360Activity extends Activity implements Overlay.Listener, 
         @Override
         public void run() {
             if (!visible || closing) return;
-            if (auto && !rearOnly && !Updater.installing) Guardia.markSession(Cam360Activity.this, Math.max(1, originalMode()));
+            if (auto && !rearOnly && !Updater.installingNow()) Guardia.markSession(Cam360Activity.this, Math.max(1, originalMode()));
             ui.postDelayed(this, 1000);
         }
     };

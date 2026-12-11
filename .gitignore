@@ -1,9 +1,17 @@
 build/
-tools/
+*.class
+__pycache__/
+# strumenti scaricati da Google da build.sh (versioni e sha256 fissati): non vanno nel repository
+tools/android.jar
+tools/d8.jar
+tools/apksig.jar
+tools/apksigner.jar
+# segreti: mai nel repository
 keys/
 *.p12
 *.jks
 *.keystore
-log-token.txt
-log-relay.txt
+tools/*token*
+tools/log-relay.txt
 LogConfig.java
+.env

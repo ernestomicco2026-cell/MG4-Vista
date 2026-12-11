@@ -68,6 +68,19 @@ public class ProvaMotore {
            && r.elapsed == 99999L && r.wall == 1700000000000L && r.who.equals("anteprima"));
         Motore.clearMark(d);
         ok("segno tolto", Motore.mark(d) == null);
+        // 0.0.8 (c2): la guardia che vede morire il processo con il segno acceso
+        Motore.Mark gm = new Motore.Mark("boot-A", 4321, 99999L, 1_000_000L, "schermata");
+        ok("guardia: morte dello stesso processo, stesso avvio, 3 s dopo l'inizio → prova di crash",
+           Motore.guardEvidence("v1 boot-A 4321 1003000", gm) != null
+           && Motore.decide(gm, "boot-A", 5555, 99999L + 5000, false, Motore.guardEvidence("v1 boot-A 4321 1003000", gm), 0) == Motore.BLOCK_CRASH);
+        ok("guardia: processo diverso → non conta", Motore.guardEvidence("v1 boot-A 1111 1003000", gm) == null);
+        ok("guardia: altro avvio → non conta", Motore.guardEvidence("v1 boot-B 4321 1003000", gm) == null);
+        ok("guardia: morte 2 minuti dopo l'inizio (segno rimasto) → non conta", Motore.guardEvidence("v1 boot-A 4321 1120000", gm) == null);
+        ok("guardia: nessuna morte vista (chiusura normale) → non conta", Motore.guardEvidence(null, gm) == null);
+        // 0.0.8: nomi dei file condivisi con MG4 Store
+        ok("file per MG4 Store: solo MG4-Vista-<versione>.apk", ApkCondiviso.validName("MG4-Vista-0.0.9.apk")
+           && !ApkCondiviso.validName("../shared_prefs/mg4cam360.xml") && !ApkCondiviso.validName("MG4-Vista-0.0.9.apk/../x")
+           && !ApkCondiviso.validName("altro.apk") && !ApkCondiviso.validName(null));
         // sterzo
         Sterzo.Prova p = new Sterzo.Prova();
         int res = 0;

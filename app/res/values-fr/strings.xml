@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">commandes de la voiture pas encore disponibles sur ce modèle</string>
     <string name="sn_err_p" formatted="false">la voiture doit être en P et à l\'arrêt</string>
     <string name="sn_err_service" formatted="false">service non lancé</string>
+    <string name="u_store_title" formatted="false">Mettre à jour depuis MG4 Store</string>
+    <string name="u_store_sub">MG4 Vista %1$s est prête mais ne s\'est pas installée seule : ouvre-la dans MG4 Store et appuie sur Mettre à jour.</string>
+    <string name="u_store_open" formatted="false">Ouvrir MG4 Store</string>
+    <string name="u_store_none" formatted="false">La nouvelle version ne s\'est pas installée seule et MG4 Store manque : installe MG4 Store pour mettre à jour.</string>
     <string name="u_ok" formatted="false">MG4 Vista est à jour</string>
     <string name="u_err" formatted="false">Échec de la mise à jour : réessaie plus tard</string>
     <string name="u_na" formatted="false">Vérification indisponible (pas de réseau ou version pas encore publiée)</string>

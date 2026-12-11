@@ -1,8 +1,8 @@
 {
-  "version": "0.0.7",
-  "versionCode": 21,
-  "apk": "releases/MG4-Vista-0.0.7.apk",
-  "size": 2726316,
-  "sha256": "1165fb9f33e80e0e074864e94a56dbdec2188b174a8850d8b13d68a5e3bec3ed",
-  "notes": "ALPHA. Il motore della 360 non si blocca più per un avvio interrotto senza crash (si blocca solo con una prova vera e si sblocca da solo dopo un test riuscito); in retromarcia nel dubbio resta la 360 originale. Sentinella: lettura della batteria più affidabile, anche su SWI69/SWI132. Verso dello sterzo controllato in modo più severo. Durante l'aggiornamento non si apre più la telecamera originale."
+  "version": "0.0.8",
+  "versionCode": 22,
+  "apk": "releases/MG4-Vista-0.0.8.apk",
+  "size": 2734508,
+  "sha256": "9904fb340e69f7fa533ac259772fae93c2445c774f1d60731debfe41de2765a7",
+  "notes": "ALPHA. Se l'aggiornamento da solo non riesce, lo chiede a MG4 Store (o avvisa «Aggiorna da MG4 Store»); durante l'aggiornamento la telecamera originale non si apre più. «Lascia la presa» per MG4 Store e Task Manager: prima di togliere o chiudere MG4 Vista la retromarcia torna all'originale. Protezione del motore più precisa. Sentinella: «non disponibile» su quello che il modello non ha."
 }

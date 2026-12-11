@@ -181,6 +181,27 @@ class Auto:
         self.launcher_rete_di_sicurezza()
         self.davanti = "home"
 
+    def lascia_presa(self, da):
+        """0.0.8: intent com.mg4.cam360.action.LASCIA_PRESA (Presa.java): come il pulsante Disinstalla, senza chiudere."""
+        if not self.vista_installata:
+            return
+        self.repair("lascia la presa, richiesta di " + da, force=True)
+        self.log.append("verifica.presa: " + ("ricevitore DEFAULT" if self.receiver == DEFAULT else "ricevitore ancora spento"))
+
+    def disinstalla_dallo_store(self):
+        """0.0.8: MG4 Store 0.4.4 manda «lascia la presa» e solo dopo toglie il pacchetto (PackageInstaller.uninstall)."""
+        self.lascia_presa("MG4 Store")
+        self.vista_installata = False
+        self.main_vivo = self.guardia_viva = False
+        self.presa = False
+        self.launcher_rete_di_sicurezza()
+        self.davanti = "home"
+
+    def chiusura_dal_task_manager(self):
+        """0.0.8: MG4 Task Manager manda «lascia la presa», poi chiude a forza MG4 Vista e la guardia."""
+        self.lascia_presa("MG4 Task Manager")
+        self.main_vivo = self.guardia_viva = False
+
     def disinstalla_adb(self):
         """Caso peggiore: pacchetto tolto mentre la presa è attiva (nessuna schermata, nessun avviso)."""
         self.vista_installata = False
@@ -301,7 +322,19 @@ def main():
     def avviso_accettato_dopo():
         a = Auto(); a.avviso = False; a.boot(); a.retromarcia(); a.avviso = True; return a
 
+    def non_ora_poi_store_toglie_vista():
+        a = Auto(launcher=False); a.receiver = DISABLED; a.boot(); a.disinstalla_dallo_store(); return a
+
+    def store_toglie_vista():
+        a = Auto(launcher=False); a.boot(); a.disinstalla_dallo_store(); return a
+
+    def task_manager_chiude():
+        a = Auto(launcher=False); a.receiver = DISABLED; a.boot(); a.chiusura_dal_task_manager(); return a
+
     righe = [
+        scenario("0.0.8 «Non ora», poi MG4 Store toglie MG4 Vista senza launcher (lascia la presa)", non_ora_poi_store_toglie_vista, "originale", "originale"),
+        scenario("0.0.8 MG4 Store toglie MG4 Vista senza launcher", store_toglie_vista, "originale", "originale"),
+        scenario("0.0.8 Task Manager chiude a forza MG4 Vista (lascia la presa) senza launcher", task_manager_chiude, "originale", "originale"),
         scenario("0.0.6 avviso di sicurezza non ancora accettato", avviso_mai_accettato, "originale", "avviso"),
         scenario("0.0.6 «Non accetto», poi riaccensione", avviso_non_accetto, "originale", "avviso"),
         scenario("0.0.6 avviso accettato dopo una retromarcia", avviso_accettato_dopo, "MG4 Vista", "MG4 Vista"),

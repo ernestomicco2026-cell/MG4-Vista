@@ -35,6 +35,8 @@ public final class Guardia extends Service {
     static final String SESSION_FILE = "sessione-telecamera";
 
     private volatile boolean clean;
+    /** 0.0.8: processo principale (chi ha mandato il gettone), per riconoscere il segno del motore che era suo. */
+    private volatile int mainPid = -1;
     private IBinder token;
 
     private final IBinder.DeathRecipient death = () -> onMainDied("processo principale terminato all'improvviso");
@@ -45,6 +47,7 @@ public final class Guardia extends Service {
             if (code == T_TOKEN) {
                 data.enforceInterface(DESCRIPTOR);
                 IBinder t = data.readStrongBinder();
+                mainPid = Binder.getCallingPid();
                 clean = false;
                 synchronized (Guardia.this) {
                     if (token != null) token.unlinkToDeath(death, 0);
@@ -81,6 +84,8 @@ public final class Guardia extends Service {
         clean = true;   // una volta sola
         Context c = getApplicationContext();
         Store.put(c, "360.ripiego", "guardia: " + why);
+        // 0.0.8: il processo principale è morto (non una chiusura normale) mentre il motore partiva: prova di crash
+        Motore.guardSawDeath(c, mainPid);
         Original.release(c, "guardia: " + why);
         int mode = recentSession(c);
         if (mode > 0 && Original.installed(c)) Original.open(c, mode, "MG4 Vista si è chiusa mentre mostrava la telecamera");

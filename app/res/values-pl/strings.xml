@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">polecenia auta jeszcze niedostępne w tym modelu</string>
     <string name="sn_err_p" formatted="false">auto musi być w P i stać</string>
     <string name="sn_err_service" formatted="false">usługa nie uruchomiona</string>
+    <string name="u_store_title" formatted="false">Zaktualizuj z MG4 Store</string>
+    <string name="u_store_sub">MG4 Vista %1$s jest gotowa, ale nie zainstalowała się sama: otwórz ją w MG4 Store i naciśnij Aktualizuj.</string>
+    <string name="u_store_open" formatted="false">Otwórz MG4 Store</string>
+    <string name="u_store_none" formatted="false">Nowa wersja nie zainstalowała się sama, a brakuje MG4 Store: zainstaluj MG4 Store, aby zaktualizować.</string>
     <string name="u_ok" formatted="false">MG4 Vista jest aktualna</string>
     <string name="u_err" formatted="false">Aktualizacja nieudana: spróbuj później</string>
     <string name="u_na" formatted="false">Sprawdzenie niedostępne (brak sieci lub wersja jeszcze nieopublikowana)</string>

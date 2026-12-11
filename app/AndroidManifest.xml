@@ -13,6 +13,11 @@
     <permission android:name="com.mg4.cam360.permission.COLLAUDO" android:protectionLevel="signature" />
     <!-- 0.0.2: "Salva evento" della dashcam da altre app MG4 (launcher, tasti del volante) -->
     <permission android:name="com.mg4.cam360.permission.EVENTO" android:protectionLevel="signature" />
+    <!-- 0.0.8: MG4 Store legge l'APK dell'aggiornamento (docs/STORE-INSTALLA.md); Store e Task Manager chiedono
+         a MG4 Vista di lasciare la presa sull'originale (docs/RILASCIA.md). Solo app con la stessa firma. -->
+    <permission android:name="com.mg4.cam360.permission.AGGIORNA" android:protectionLevel="signature" />
+    <uses-permission android:name="com.mg4.cam360.permission.AGGIORNA" />
+    <permission android:name="com.mg4.cam360.permission.PRESA" android:protectionLevel="signature" />
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -161,6 +166,25 @@
             </intent-filter>
         </receiver>
 
+        <provider
+            android:name=".ApkCondiviso"
+            android:authorities="com.mg4.cam360.aggiornamenti"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:readPermission="com.mg4.cam360.permission.AGGIORNA"
+            android:writePermission="com.mg4.cam360.permission.AGGIORNA" />
+        <receiver
+            android:name=".Updater$StoreEsito"
+            android:exported="false" />
+        <receiver
+            android:name=".Presa"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="com.mg4.cam360.permission.PRESA">
+            <intent-filter>
+                <action android:name="com.mg4.cam360.action.LASCIA_PRESA" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".BootReceiver"
             android:directBootAware="true"

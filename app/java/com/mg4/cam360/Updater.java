@@ -109,6 +109,8 @@ final class Updater {
         }
         if (!newer(r.version, Store.version(c))) {
             pending = null;
+            clearShared(c);   // 0.0.8: la copia per lo Store non serve più
+            Store.sp(c).edit().remove("aggiornaDaStore").apply();
             result(c, "✓ aggiornata (" + Store.version(c) + ", in rete " + r.version + ") · rete " + net);
             return;
         }
@@ -139,6 +141,15 @@ final class Updater {
 
     /** 0.0.7: installazione in corso (la schermata non rimette la sessione per la guardia). */
     static volatile boolean installing;
+    private static volatile long installingSince;
+
+    /**
+     * 0.0.8: installazione in corso da meno di 2 minuti. Oltre, o se l'installazione fallisce, la guardia torna a
+     * proteggere la schermata come sempre (mai un blocco della protezione rimasto acceso per errore).
+     */
+    static boolean installingNow() {
+        return installing && System.currentTimeMillis() - installingSince < 120_000;
+    }
 
     private static void install(Context c, Release r, String net) {
         if (r.apk.isEmpty() || !r.apk.matches("[A-Za-z0-9._/\\-]+\\.apk")) {
@@ -154,7 +165,7 @@ final class Updater {
         // in Wi-Fi senza l'ok per i dati: se la rete passa ai dati ci si ferma e si chiede (regola Wi-Fi/dati)
         boolean meteredOk = net.contains("ok dell'utente") || !Store.askOnMobile(c);
         long started = part.length();
-        boolean installing = false;
+        boolean committed = false;   // 0.0.8: prima si chiamava «installing» e copriva Updater.installing
         try {
             int attempt = 0;
             while (true) {
@@ -196,7 +207,9 @@ final class Updater {
                 part.delete();   // file rovinato: la prossima volta si riparte da zero
                 throw new IllegalStateException("sha256 diverso");
             }
-            installing = true;
+            // 0.0.8: copia condivisa del file controllato, per MG4 Store se l'installazione da sola non riesce
+            share(c, part, r, hex.toString());
+            committed = true;
             // l'originale torna com'era prima di sostituire MG4 Vista
             Original.repair(c, "installazione dell'aggiornamento " + r.version);
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
@@ -228,7 +241,8 @@ final class Updater {
                 // 0.0.7: l'installazione chiude il processo di proposito: la guardia non deve aprire la telecamera
                 // originale come dopo un crash (log f101e6ae del 10/12 12:38: «MG4 Vista si è chiusa mentre mostrava la
                 // telecamera»). Il segno del motore si toglie: non è un crash.
-                installing = true;
+                installingSince = System.currentTimeMillis();
+                Updater.installing = true;   // 0.0.8: ora è davvero il campo statico (nella 0.0.7 no)
                 Guardia.markSession(c, 0);
                 Motore.endAll(c, "installazione dell'aggiornamento");
                 s.commit(done.getIntentSender());
@@ -240,10 +254,13 @@ final class Updater {
             Store.setUpdateChecked(c, System.currentTimeMillis() - EVERY_MS + RETRY_MS);
             result(c, "✗ aggiornamento " + r.version + " interrotto (rete): " + mb(part.length()) + " scaricati, riprende tra 10 minuti");
         } catch (Throwable e) {
+            Updater.installing = false;
             result(c, "✗ aggiornamento " + r.version + " non riuscito: " + e.getMessage());
+            // 0.0.8: se il file era già controllato, si chiede a MG4 Store
+            if (committed) viaStore(c, "installazione da sola non partita: " + e.getMessage());
         } finally {
             //noinspection ResultOfMethodCallIgnored
-            if (installing) part.delete();
+            if (committed) part.delete();
         }
     }
 
@@ -309,6 +326,152 @@ final class Updater {
                     : "✗ " + (v == null ? "" : v + " ") + "non installata: stato " + st + (msg == null ? "" : " · " + msg);
             Store.put(c, "aggiornamento.esito", out);
             result(c, out);
+            // 0.0.8: installazione da sola non riuscita (per esempio «Not allowed to install non-system apps on
+            // internal storage», 0.0.4): si chiede a MG4 Store, che installa le app MG4 senza questo errore
+            if (st != PackageInstaller.STATUS_SUCCESS) viaStore(c, "installazione da sola non riuscita: stato " + st + (msg == null ? "" : " · " + msg));
+        }
+    }
+
+    // ---------------------------------------------------------------- 0.0.8: MG4 Store di riserva
+
+    static final String STORE_PKG = "com.mg4.store", ACTION_STORE_INSTALL = "com.mg4.store.action.INSTALLA",
+            ACTION_STORE_RESULT = "com.mg4.cam360.action.ESITO_STORE", PERM_UPDATE = "com.mg4.cam360.permission.AGGIORNA";
+
+    static File sharedDir(Context c) {
+        File d = new File(c.getFilesDir(), "aggiornamenti");
+        //noinspection ResultOfMethodCallIgnored
+        d.mkdirs();
+        return d;
+    }
+
+    /** Il file controllato diventa files/aggiornamenti/MG4-Vista-<versione>.apk (uno solo alla volta). */
+    private static File share(Context c, File part, Release r, String sha) {
+        try {
+            String name = "MG4-Vista-" + r.version + ".apk";
+            if (!ApkCondiviso.validName(name)) return null;
+            clearShared(c);
+            File f = new File(sharedDir(c), name);
+            java.nio.file.Files.copy(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Store.sp(c).edit().putString("aggiornamentoFile", name).putString("aggiornamentoSha", sha)
+                    .putString("aggiornamentoVersione", r.version).putLong("aggiornamentoDim", f.length()).apply();
+            return f;
+        } catch (Throwable e) {
+            Store.log(c, "aggiornamento: copia per MG4 Store non riuscita (" + e.getClass().getSimpleName() + ")");
+            return null;
+        }
+    }
+
+    private static void clearShared(Context c) {
+        File[] fs = sharedDir(c).listFiles();
+        if (fs != null) for (File f : fs) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+    }
+
+    /** MG4 Store installato con il ricevitore per l'installazione per conto di MG4 Vista (Store 0.4.4 e successivi). */
+    static boolean storeCanInstall(Context c) {
+        try {
+            Intent i = new Intent(ACTION_STORE_INSTALL).setPackage(STORE_PKG);
+            return !c.getPackageManager().queryBroadcastReceivers(i, 0).isEmpty();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    static boolean storeInstalled(Context c) {
+        try {
+            c.getPackageManager().getPackageInfo(STORE_PKG, 0);
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /**
+     * Chiede a MG4 Store di installare l'APK già scaricato e controllato (intent esplicito, docs/STORE-INSTALLA.md).
+     * Se lo Store non c'è o è troppo vecchio: avviso «Aggiorna da MG4 Store» (notifica e riga in Sistema).
+     */
+    static void viaStore(Context c, String why) {
+        android.content.SharedPreferences sp = Store.sp(c);
+        String name = sp.getString("aggiornamentoFile", ""), ver = sp.getString("aggiornamentoVersione", "");
+        File f = name.isEmpty() ? null : new File(sharedDir(c), name);
+        if (f == null || !f.isFile()) {
+            Store.put(c, "aggiornamento.store", "✗ nessun file controllato da passare a MG4 Store (" + why + ")");
+            return;
+        }
+        if (!storeCanInstall(c)) {
+            sp.edit().putString("aggiornaDaStore", ver).apply();
+            Store.put(c, "aggiornamento.store", "✗ " + (storeInstalled(c) ? "MG4 Store troppo vecchio (serve 0.4.4)" : "MG4 Store non installato")
+                    + ": avviso «Aggiorna da MG4 Store» · " + why);
+            notifyStore(c, ver);
+            return;
+        }
+        try {
+            PendingIntent reply = PendingIntent.getBroadcast(c, 8, new Intent(ACTION_STORE_RESULT).setClass(c, StoreEsito.class)
+                    .putExtra("versione", ver), PendingIntent.FLAG_UPDATE_CURRENT);
+            Intent i = new Intent(ACTION_STORE_INSTALL).setPackage(STORE_PKG)
+                    .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+                    .putExtra("pacchetto", c.getPackageName())
+                    .putExtra("versione", ver)
+                    .putExtra("sha256", sp.getString("aggiornamentoSha", ""))
+                    .putExtra("dimensione", f.length())
+                    .putExtra("uri", ApkCondiviso.uri(name).toString())
+                    .putExtra("risposta", reply);
+            c.sendBroadcast(i, PERM_UPDATE);
+            sp.edit().remove("aggiornaDaStore").apply();
+            Store.put(c, "aggiornamento.store", "richiesta a MG4 Store: installa " + ver + " (" + mb(f.length()) + ") · " + why);
+        } catch (Throwable e) {
+            sp.edit().putString("aggiornaDaStore", ver).apply();
+            Store.put(c, "aggiornamento.store", "✗ richiesta a MG4 Store non inviata (" + e.getClass().getSimpleName() + "): avviso «Aggiorna da MG4 Store»");
+            notifyStore(c, ver);
+        }
+    }
+
+    /** Versione da installare da MG4 Store (avviso in Sistema), o "". */
+    static String storeNeeded(Context c) {
+        return Store.sp(c).getString("aggiornaDaStore", "");
+    }
+
+    /** Apre MG4 Store (pulsante dell'avviso). */
+    static boolean openStore(Context c) {
+        try {
+            Intent i = c.getPackageManager().getLaunchIntentForPackage(STORE_PKG);
+            if (i == null) return false;
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Store.put(c, "aggiornamento.store", "MG4 Store aperto dall'avviso");
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static void notifyStore(Context c, String ver) {
+        try {
+            android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+            nm.createNotificationChannel(new android.app.NotificationChannel("aggiornamenti", L.s(R.string.h_updates),
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT));
+            Intent open = c.getPackageManager().getLaunchIntentForPackage(STORE_PKG);
+            android.app.Notification.Builder b = new android.app.Notification.Builder(c, "aggiornamenti")
+                    .setSmallIcon(R.drawable.ic_cam360).setContentTitle(L.s(R.string.u_store_title))
+                    .setContentText(L.f(R.string.u_store_sub, ver)).setAutoCancel(true);
+            if (open != null) b.setContentIntent(PendingIntent.getActivity(c, 9, open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT));
+            nm.notify(362, b.build());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Risposta di MG4 Store (extra "esito": ok, in_corso, errore, rifiutato; "messaggio"). */
+    public static final class StoreEsito extends android.content.BroadcastReceiver {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            String e = i.getStringExtra("esito"), m = i.getStringExtra("messaggio"), v = i.getStringExtra("versione");
+            boolean ok = "ok".equals(e) || "in_corso".equals(e);
+            if (!ok) {
+                Store.sp(c).edit().putString("aggiornaDaStore", v == null ? "" : v).apply();
+                notifyStore(c, v == null ? "" : v);
+            }
+            Store.put(c, "aggiornamento.store", (ok ? "✓ " : "✗ ") + "MG4 Store: " + e + (m == null ? "" : " · " + m)
+                    + (ok ? "" : " · avviso «Aggiorna da MG4 Store»"));
         }
     }
 

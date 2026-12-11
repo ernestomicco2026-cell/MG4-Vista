@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">comandos do carro ainda não disponíveis neste modelo</string>
     <string name="sn_err_p" formatted="false">o carro tem de estar em P e parado</string>
     <string name="sn_err_service" formatted="false">serviço não iniciado</string>
+    <string name="u_store_title" formatted="false">Atualize pela MG4 Store</string>
+    <string name="u_store_sub">O MG4 Vista %1$s está pronto mas não se instalou sozinho: abra-o na MG4 Store e carregue em Atualizar.</string>
+    <string name="u_store_open" formatted="false">Abrir MG4 Store</string>
+    <string name="u_store_none" formatted="false">A nova versão não se instalou sozinha e falta a MG4 Store: instale a MG4 Store para atualizar.</string>
     <string name="u_ok" formatted="false">O MG4 Vista está atualizado</string>
     <string name="u_err" formatted="false">A atualização falhou: tente mais tarde</string>
     <string name="u_na" formatted="false">Verificação indisponível (sem rede ou versão ainda não publicada)</string>

@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">Fahrzeugbefehle bei diesem Modell noch nicht verfügbar</string>
     <string name="sn_err_p" formatted="false">das Auto muss in P stehen</string>
     <string name="sn_err_service" formatted="false">Dienst nicht gestartet</string>
+    <string name="u_store_title" formatted="false">Über MG4 Store aktualisieren</string>
+    <string name="u_store_sub">MG4 Vista %1$s ist bereit, hat sich aber nicht selbst installiert: in MG4 Store öffnen und Aktualisieren drücken.</string>
+    <string name="u_store_open" formatted="false">MG4 Store öffnen</string>
+    <string name="u_store_none" formatted="false">Die neue Version hat sich nicht selbst installiert und MG4 Store fehlt: MG4 Store installieren, um zu aktualisieren.</string>
     <string name="u_ok" formatted="false">MG4 Vista ist aktuell</string>
     <string name="u_err" formatted="false">Update fehlgeschlagen: später erneut versuchen</string>
     <string name="u_na" formatted="false">Prüfung nicht verfügbar (kein Netz oder Version noch nicht veröffentlicht)</string>

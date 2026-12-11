@@ -62,7 +62,8 @@ public final class Sentinella extends Service {
 
     /** Esito dei controlli: cosa c'è e cosa manca (per il log in italiano, per lo schermo con i testi tradotti). */
     static final class Requisiti {
-        final List<String> ok = new ArrayList<>(), missing = new ArrayList<>(), info = new ArrayList<>();
+        final List<String> ok = new ArrayList<>(), missing = new ArrayList<>(), info = new ArrayList<>(),
+                notOnModel = new ArrayList<>();
         final List<Integer> missingText = new ArrayList<>();
 
         boolean all() {
@@ -74,8 +75,13 @@ public final class Sentinella extends Service {
             if (!missingText.contains(text)) missingText.add(text);
         }
 
+        /**
+         * 0.0.8: ✗ solo se manca qualcosa che il modello dovrebbe avere; quello che il modello non ha è
+         * «— non disponibile su questo modello» e non ferma la sentinella.
+         */
         String line() {
             return (all() ? "✓ requisiti presenti: " + ok : "✗ mancano: " + missing + " · presenti: " + ok)
+                    + (notOnModel.isEmpty() ? "" : " · — non disponibile su questo modello: " + notOnModel)
                     + (info.isEmpty() ? "" : " · " + info);
         }
     }
@@ -124,7 +130,9 @@ public final class Sentinella extends Service {
             // SWI68/SWI133 senza il servizio veicolo: come prima, la sentinella resta spenta
             r.miss("servizio veicolo SAIC non collegato (clima, spegnimento)", R.string.rq_car);
         } else {
-            r.info.add("clima e spegnimento a fine sentinella non gestiti su " + Model.get(c) + " (nessun comando, solo log)");
+            // SWI69/SWI132: nessuna strada sicura per clima e spegnimento: non si toccano (nessun comando, solo log)
+            r.notOnModel.add("clima");
+            r.notOnModel.add("spegnimento a fine sentinella");
         }
         v.disconnect();
         if (own != null) own.disconnect();

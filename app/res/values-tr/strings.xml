@@ -198,6 +198,10 @@
     <string name="rq_model" formatted="false">bu modelde araç komutları henüz yok</string>
     <string name="sn_err_p" formatted="false">araç P\'de ve durur olmalı</string>
     <string name="sn_err_service" formatted="false">hizmet başlatılmadı</string>
+    <string name="u_store_title" formatted="false">MG4 Store\'dan güncelle</string>
+    <string name="u_store_sub">MG4 Vista %1$s hazır ama kendi kendine kurulmadı: MG4 Store\'da aç ve Güncelle\'ye bas.</string>
+    <string name="u_store_open" formatted="false">MG4 Store\'u aç</string>
+    <string name="u_store_none" formatted="false">Yeni sürüm kendi kendine kurulmadı ve MG4 Store yok: güncellemek için MG4 Store\'u kur.</string>
     <string name="u_ok" formatted="false">MG4 Vista güncel</string>
     <string name="u_err" formatted="false">Güncelleme başarısız: sonra tekrar dene</string>
     <string name="u_na" formatted="false">Denetim yok (ağ yok veya sürüm henüz yayımlanmadı)</string>

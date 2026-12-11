@@ -17,8 +17,13 @@
 > original camera) and do not look at the screen while driving: the driver remains solely responsible. On first launch
 > the app asks you to accept this notice; until you do, reverse keeps showing the original camera.
 
+> ⚠️ **Disinstallazione.** Se non hai il launcher MG4, togli MG4 Vista dal suo pulsante **Disinstalla** (Impostazioni →
+> Sistema) oppure da MG4 Store: così la retromarcia torna di sicuro alla telecamera originale.
+> · **Uninstalling.** If you don't have the MG4 launcher, remove MG4 Vista with its own **Uninstall** button (Settings →
+> System) or from MG4 Store: this way reverse surely goes back to the original camera.
+
 <p align="center">
-<a href="releases/MG4-Vista-0.0.7.apk"><img alt="Scarica / Download 0.0.7 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.7%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
+<a href="releases/MG4-Vista-0.0.8.apk"><img alt="Scarica / Download 0.0.8 ALPHA" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.0.8%20ALPHA-FFB020?style=for-the-badge&logo=android&logoColor=black"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -101,8 +106,8 @@ permette una di queste cose, la sentinella non compare.
 
 ### Installazione
 
-Scarica `MG4-Vista-0.0.7.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
-con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.7.apk`). Si installa sopra le versioni di prova
+Scarica `MG4-Vista-0.0.8.apk` dalla cartella [`releases/`](releases/) e installalo come una normale app (chiavetta USB
+con il file manager dell'auto, oppure `adb install -r MG4-Vista-0.0.8.apk`). Si installa sopra le versioni di prova
 «MG4 360» già in auto, senza disinstallarle.
 
 ### Aggiornamenti
@@ -138,6 +143,18 @@ già un aiuto. Grazie!
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.0.8 (ALPHA)
+
+- Motore della 360: vale come prova di crash anche la guardia che vede chiudersi MG4 Vista di colpo mentre il motore
+  parte; una chiusura normale no.
+- Aggiornamento: se l'installazione da sola non riesce, MG4 Vista la chiede a MG4 Store (dalla 0.4.4); se lo Store non
+  c'è o è vecchio, avviso «Aggiorna da MG4 Store». Durante l'installazione la telecamera originale non si apre più
+  (nella 0.0.7 la correzione non funzionava).
+- «Lascia la presa» per MG4 Store e MG4 Task Manager: prima di togliere o chiudere MG4 Vista la retromarcia torna
+  all'originale.
+- Sentinella: quello che il modello non ha (clima e spegnimento su SWI69/SWI132) è «non disponibile», non un errore.
+- Si compila da un repository appena scaricato (strumenti in tools/, scaricati da Google con controllo).
 
 #### 0.0.7 (ALPHA)
 
@@ -253,8 +270,8 @@ on. If the car does not allow one of these things, the sentry does not show up.
 
 ### Installation
 
-Download `MG4-Vista-0.0.7.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
-the car's file manager, or `adb install -r MG4-Vista-0.0.7.apk`). It installs over the “MG4 360” test versions already
+Download `MG4-Vista-0.0.8.apk` from the [`releases/`](releases/) folder and install it like a normal app (USB stick with
+the car's file manager, or `adb install -r MG4-Vista-0.0.8.apk`). It installs over the “MG4 360” test versions already
 in the car, without uninstalling them.
 
 ### Updates
@@ -287,6 +304,17 @@ amount**: even **€2** helps to keep testing new versions in the car. A star or
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.0.8 (ALPHA)
+
+- 360 engine: the guard seeing MG4 Vista close suddenly while the engine starts also counts as crash proof; a normal
+  close does not.
+- Update: if installing by itself fails, MG4 Vista asks MG4 Store (from 0.4.4); if the Store is missing or old, notice
+  «Update from MG4 Store». During the installation the original camera no longer opens (the 0.0.7 fix did not work).
+- «Release the hold» for MG4 Store and MG4 Task Manager: before MG4 Vista is removed or closed, reverse goes back to the
+  original.
+- Sentry: what the model does not have (climate and switch-off on SWI69/SWI132) is «not available», not an error.
+- Builds from a freshly cloned repository (tools in tools/, downloaded from Google and checked).
 
 #### 0.0.7 (ALPHA)
 
